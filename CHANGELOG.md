@@ -9,6 +9,9 @@
 
 ## 2026-12-11
 
+- Results: [SeedVR2 with a faster BlockSwap](docs/results/setups.md#two-rtx-3090s-seedvr2-video-upscaling-with-its-blocks-on-the-second-card-works).
+  A patch for SeedVR2 copies the next block in while the current one computes and drops the copy back: upscaling from
+  the second card over P2P 18 % less, from system RAM half. With RAM to spare, RAM is then as fast as the second card.
 - Results: [SeedVR2's video upscaling with P2P](docs/results/setups.md#two-rtx-3090s-seedvr2-video-upscaling-with-its-blocks-on-the-second-card-works) on two RTX 3090s. With the model's
   blocks kept on the second card, the upscaling took 13-36 % less time than with them in system RAM; without P2P the
   second card was barely better than system RAM.

@@ -229,6 +229,22 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID python custom_nodes/seedvr2_videoupscaler/inference
   --cuda_device 0 --dit_offload_device cuda:1 --blocks_to_swap 36
 ```
 
+**With a faster BlockSwap (later the same day).** A patch for SeedVR2
+([Cinderella-Man/patches](https://github.com/Cinderella-Man/patches/tree/main/numz/ComfyUI-SeedVR2_VideoUpscaler))
+copies the next block in while the current one computes and no longer copies blocks back. Upscaling in seconds, the
+same model, clip and cards, outputs bit for bit the same:
+
+| Clip | Blocks in system RAM, without → with the patch | **Second card with P2P, without → with the patch** |
+|---|---|---|
+| 720p, 33 frames | 16.7 → 8.9 | 13.1 → **10.8** |
+| 1080p, 33 frames | 25.5 → 17.8 | 22.2 → **20.0** |
+| 720p, 99 frames | 50.6 → 26.2 | 32.4 → **25.6** |
+
+- **Both get faster, and system RAM gains the most.** On a machine with RAM to spare, RAM is then as good as the
+  second card: faster for one batch, because the second card first has to receive the whole model, and about 15 %
+  slower per further batch. The second card is for a machine whose RAM cannot hold the model.
+- The whole clip with the patch, second card / RAM: 720p 42 / 40 s, 99 frames 107 / 107 s.
+
 **Not tested:** a smaller working card (12-16 GB), the case BlockSwap is for; SeedVR2's 3B model; ComfyUI's own
 interface (the command line runs the same code); other models that park blocks on another card; the card behind the
 chipset holding the blocks.
