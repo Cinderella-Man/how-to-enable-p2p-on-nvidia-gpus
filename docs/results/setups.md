@@ -245,6 +245,24 @@ same model, clip and cards, outputs bit for bit the same:
   slower per further batch. The second card is for a machine whose RAM cannot hold the model.
 - The whole clip with the patch, second card / RAM: 720p 42 / 40 s, 99 frames 107 / 107 s.
 
+**With the model loaded while the VAE encodes, and the VAE on all three cards (later that evening).** Two more
+patches in the same place: the model goes to the second card while SeedVR2 encodes the frames, so the upscaling no
+longer starts with a wait; and the VAE's tiles are shared with the other cards (encoding on the card that does not
+hold the model, decoding on the one that held it). Seconds, outputs bit for bit the same as one card with the same
+tiles:
+
+| | Upscaling, second card with P2P | Encoding / decoding / whole run |
+|---|---|---|
+| 720p, 33 frames: the first patch → with the model loaded early | 10.8 → **7.4** | |
+| 720p, 99 frames: the same | 25.6 → **22.3** | |
+| 720p, 768 px tiles: VAE on one card → on three | | 7.9 / 18.7 / 41 → **4.9 / 11.7 / 31** |
+| 1080p, SeedVR2's default tiles: the same | | 19.4 / 46.3 / 91 → **10.4 / 25.3 / 61** |
+| 720p, 99 frames, 768 px tiles: the same | | 110 → **80** whole run |
+
+- From SeedVR2 as released to all its patches: 720p 44 → 31 s, 1080p 95 → 61 s, 99 frames 113 → 80 s.
+- With the model loaded early the second card is ahead of system RAM again for one batch (7.4 against 8.8 s); on 99
+  frames page-locked RAM catches up (22.1 against 22.3).
+
 **Not tested:** a smaller working card (12-16 GB), the case BlockSwap is for; SeedVR2's 3B model; ComfyUI's own
 interface (the command line runs the same code); other models that park blocks on another card; the card behind the
 chipset holding the blocks.

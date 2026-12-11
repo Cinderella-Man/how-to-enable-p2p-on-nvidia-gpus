@@ -9,6 +9,9 @@
 
 ## 2026-12-11
 
+- Results: SeedVR2 with two more patches (the model loaded while the VAE encodes; the VAE's tiles shared with the
+  other cards) on three RTX 3090s with P2P: 720p 44 → 31 s, 1080p 95 → 61 s from SeedVR2 as released
+  ([setups](docs/results/setups.md#two-rtx-3090s-seedvr2-video-upscaling-with-its-blocks-on-the-second-card-works)).
 - Results: [SeedVR2 with a faster BlockSwap](docs/results/setups.md#two-rtx-3090s-seedvr2-video-upscaling-with-its-blocks-on-the-second-card-works).
   A patch for SeedVR2 copies the next block in while the current one computes and drops the copy back: upscaling from
   the second card over P2P 18 % less, from system RAM half. With RAM to spare, RAM is then as fast as the second card.
