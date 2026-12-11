@@ -9,6 +9,9 @@
 
 ## 2026-12-11
 
+- Results: [SeedVR2's video upscaling with P2P](docs/results/setups.md#two-rtx-3090s-seedvr2-video-upscaling-with-its-blocks-on-the-second-card-works) on two RTX 3090s. With the model's
+  blocks kept on the second card, the upscaling took 13-36 % less time than with them in system RAM; without P2P the
+  second card was barely better than system RAM.
 - Troubleshooting: [P2P copies at 1.7 GB/s where the slot carries 13](docs/troubleshooting.md#p2p-copies-at-17-gbs-where-the-slot-carries-13-a-card-that-sat-idle). A card
   with nothing to do drops its PCIe link to generation 1, and P2P copies into its memory do not wake it; holding its
   memory clock (`nvidia-smi -lmc`) for the job brings the full speed back.

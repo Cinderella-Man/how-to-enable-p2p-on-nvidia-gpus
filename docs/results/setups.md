@@ -25,6 +25,7 @@
 | The same pair: [growing the memory windows](#what-did-not-work-and-why) | the test rig | **five things that did not work**, one of them a hard freeze |
 | [RTX 2060 + RTX 3060](#two-generations-rtx-2060--rtx-3060) (two generations) | the test rig: the PCIe 3.0 x4 chipset slot sets the pace | **works** by two routes, as fast as two cards of one generation in these slots |
 | [Three RTX 3090s](#three-rtx-3090s) | another machine: one card behind the chipset (x4), two on CPU lanes (x8) | **works**: every byte checked on all three pairs; each card can map the whole of the others' memory |
+| [Two RTX 3090s: SeedVR2](#two-rtx-3090s-seedvr2-video-upscaling-with-its-blocks-on-the-second-card-works) | the same machine, its two CPU-lane cards (x8 each) | **works**: video upscaling in 13-36 % less time with the model kept on the second card than in system RAM; without P2P the second card barely helps |
 
 <a id="turing-pair-rtx-2060--gtx-1650-super"></a>
 ## RTX 2060 + GTX 1650 SUPER, a Turing pair with one card in a chipset slot (works)
@@ -181,3 +182,53 @@ its own allocation once, however many cards map it (`BAR1 used` 23.5 of 32 GiB p
 with 32 GiB windows have room to spare. An outside report with three RTX 3090s on an EPYC 7302 got the same at
 23552 MiB: all six peer writes right, `BAR1 used` 23555 of 32768 MiB on each card
 ([geforce-dynbar1-p2p#1](https://github.com/Cinderella-Man/geforce-dynbar1-p2p/issues/1)).
+
+## Two RTX 3090s: SeedVR2 video upscaling with its blocks on the second card (works)
+
+**In short:** SeedVR2 is a video upscaler that runs in ComfyUI. Its BlockSwap option keeps the model's blocks off the
+working card and brings each one in when it is needed. With P2P, keeping the blocks on the second RTX 3090 made the
+upscaling take 13-36 % less time than keeping them in [system RAM](../glossary.md#system-ram). Without P2P the second
+card was barely better than system RAM. Every output video was the same, bit for bit.
+
+| | |
+|---|---|
+| Cards | two RTX 3090s, 24 GB each, on CPU lanes at x8 (GPU1 and GPU2 of the three-card machine above), 32 GiB memory windows: one does the work, the other holds the model's blocks |
+| Board | the machine of [three-cards.md](../three-cards.md); each card capped at 250 W |
+| Software | this guide's patched driver on Ubuntu's `nvidia-driver-620-open` 620.73.04; ComfyUI 0.48.0 with the SeedVR2 node ([numz/ComfyUI-SeedVR2_VideoUpscaler](https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler) `f736211`), PyTorch 2.14.1 |
+| Who, when | another machine of ours, 2026-12-11 |
+
+**Result.** SeedVR2's 7B model (fp16, 15 GB) with all 36 of its blocks parked, upscaling a 480x272 clip, 33 frames per
+batch, through SeedVR2's own command line (the code its ComfyUI node runs). Seconds for the upscaling, the phase that
+moves the blocks, as SeedVR2 logs it. "Without P2P" is Ubuntu's stock driver on the same cards, the same day.
+
+| Clip | Blocks in system RAM | Blocks on the second card, without P2P | **Blocks on the second card, with P2P** |
+|---|---|---|---|
+| 720p, 33 frames (three runs each) | 16.6-16.7 | 16.0 | **13.1** |
+| 1080p, 33 frames (tiled encoding and decoding) | 25.4-25.5 | 25.1 | **22.2** |
+| 720p, 99 frames (three batches) | 50.4 | 41.2 | **32.4** |
+| The whole run, model loading included: 720p / 1080p / 99 frames | 48-49 / 99 / 132 s | 47 / 99 / 122 s | **44-45 / 95 / 113 s** |
+
+- **The upscaling: 21 % less time at 720p, 13 % at 1080p, 36 % on the 99-frame clip.** A longer clip moves the blocks
+  more often for the same work, so it gains more.
+- **The whole clip finished 4-14 % sooner.** Encoding and decoding the frames run on the working card alone and took
+  the same time in every column (720p: 7.3 and 17.2 s; 1080p: 19.1 and 46.1 s; 99 frames: 21.3 and 51.2 s).
+- **Why park at all:** at 1080p the 7B model does not fit one 24 GB card (out of memory while upscaling). At 720p it
+  fits, but parking on the second card was faster than not parking (13.1 against 19.2 s): the whole model nearly
+  fills the card.
+- **The card holding the blocks stayed awake.** Holding its memory clock, as in
+  [the troubleshooting entry for 1.7 GB/s copies](../troubleshooting.md#p2p-copies-at-17-gbs-where-the-slot-carries-13-a-card-that-sat-idle),
+  changed nothing (13.2 against 13.1 s): PyTorch's copies keep both cards busy.
+- **Checks**: every output video bit for bit the same in every column, and the same as without parking at 720p. 0
+  [`Xid`](../glossary.md#xid) lines.
+
+The run with P2P (the card numbers yours):
+
+```bash
+CUDA_DEVICE_ORDER=PCI_BUS_ID python custom_nodes/seedvr2_videoupscaler/inference_cli.py clip.mp4 --output out.mp4 \
+  --dit_model seedvr2_ema_7b_fp16.safetensors --resolution 720 --batch_size 33 \
+  --cuda_device 0 --dit_offload_device cuda:1 --blocks_to_swap 36
+```
+
+**Not tested:** a smaller working card (12-16 GB), the case BlockSwap is for; SeedVR2's 3B model; ComfyUI's own
+interface (the command line runs the same code); other models that park blocks on another card; the card behind the
+chipset holding the blocks.
