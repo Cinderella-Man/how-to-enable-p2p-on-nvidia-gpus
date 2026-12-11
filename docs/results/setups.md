@@ -236,12 +236,12 @@ same model, clip and cards, outputs bit for bit the same:
 
 | Clip | Blocks in system RAM, without → with the patch | **Second card with P2P, without → with the patch** |
 |---|---|---|
-| 720p, 33 frames | 16.7 → 8.9 | 13.1 → **10.8** |
-| 1080p, 33 frames | 25.5 → 17.8 | 22.2 → **20.0** |
-| 720p, 99 frames | 50.6 → 26.2 | 32.4 → **25.6** |
+| 720p, 33 frames | 16.7 → 8.3 | 13.1 → **10.8** |
+| 1080p, 33 frames | 25.5 → 17.2 | 22.2 → **20.0** |
+| 720p, 99 frames | 50.6 → 24.4 | 32.4 → **25.5** |
 
 - **Both get faster, and system RAM gains the most.** On a machine with RAM to spare, RAM is then as good as the
-  second card: faster for one batch, because the second card first has to receive the whole model, and about 15 %
+  second card: faster for one batch, because the second card first has to receive the whole model, and about 10 %
   slower per further batch. The second card is for a machine whose RAM cannot hold the model.
 - The whole clip with the patch, second card / RAM: 720p 42 / 40 s, 99 frames 107 / 107 s.
 
@@ -260,7 +260,7 @@ tiles:
 | 720p, 99 frames, 768 px tiles: the same | | 110 → **80** whole run |
 
 - From SeedVR2 as released to all its patches: 720p 44 → 31 s, 1080p 95 → 61 s, 99 frames 113 → 80 s.
-- With the model loaded early the second card is ahead of system RAM again for one batch (7.4 against 8.8 s); on 99
+- With the model loaded early the second card is ahead of system RAM again for one batch (7.4 against 8.4 s); on 99
   frames page-locked RAM catches up (22.1 against 22.3).
 
 **Not tested:** a smaller working card (12-16 GB), the case BlockSwap is for; SeedVR2's 3B model; ComfyUI's own
