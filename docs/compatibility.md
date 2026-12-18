@@ -102,6 +102,7 @@ Every setup tried so far. Each row links to its section [below](#each-setup-in-d
 | [Two RTX 3060s (GA104)](#two-rtx-3060s-ga104-on-an-msi-b550-a-pro) | MSI B550-A PRO, one card in the chipset slot | **works**, at the chipset slot's 3 GB/s |
 | [Three RTX 3060s, two different chips](#three-rtx-3060s-two-different-chips-on-a-gigabyte-x570-ud) | Gigabyte X570 UD, two cards behind the chipset | **works** with the chip shim, the two chipset cards included |
 | [Three RTX 3060s (GA104), two behind the chipset](#three-rtx-3060s-ga104-two-behind-the-chipset-of-a-gigabyte-x570-ud) | Gigabyte X570 UD, the same machine with one chip | **works** without the shim; llama.cpp prompts 14 % faster than through system RAM, generation 4 %, and 7 % more with the NCCL fork |
+| [Six RTX 2080 Ti 22 GB behind a PCIe switch](#six-rtx-2080-ti-22-gb-behind-a-pex88064-switch-on-a-huananzhi-x99-f8) | HUANZHI X99-F8 GAMING, a PEX88064 switch card, driver 620.73.04 | **works with limits**: llama.cpp a third faster than through system RAM at `-ub 768`; at `-ub 1024` a card locks |
 | [Two RTX 3080 20GB, the patch author's machine](../reports/xeon-e5-2696v4_x99_2x-rtx3080-20gb.md) | X99, Xeon E5-2696 v4 | **works**: 10.27 GB/s one way, 19.33 both ways (the original repository) |
 | [Two RTX 3080 20GB](../reports/threadripper-1920x_asus-rog-zenith-extreme_2x-rtx3080-20gb.md) | ASUS ROG Zenith Extreme, Threadripper 1920X | **works**: vLLM prompts 71-115 % faster than stock (the original repository) |
 | [Two RTX 3080 Ti 20GB](../reports/xeon-e5-2686v4_x99_2x-rtx3080ti-20gb.md) | X99, Xeon E5-2686 v4 | **works**: integrity test passed (the original repository) |
@@ -446,6 +447,19 @@ them in the X570's chipset slots, one in the CPU slot; this guide's patched driv
   RAM, generation 4 % faster.
 - VRAMShare's NCCL fork ([procedure step 15](procedure.md#rtx-30-cards-an-nccl-that-is-faster-over-p2p)) with nothing
   set: generation another 7 % faster, prompts level, 4 % less GPU energy per token.
+
+### Six RTX 2080 Ti 22 GB behind a PEX88064 switch on a Huananzhi X99-F8
+
+Outside report: six RTX 2080 Ti 22 GB (Turing, TU102), all behind a Broadcom PEX88064 switch card at PCIe 3.0 x8, with
+three NVLink bridges; this guide's patched driver 620.73.04 installed at every boot, IOMMU off
+([the report](../reports/xeon-e5-2695v4_huananzhi-x99-f8_6x-rtx2080ti-22gb-pex88064.md), [issue 12](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/12)). **Works with limits: a card locks under long transfers.**
+
+- P2P offered on all 15 pairs: the first Turing machine on driver 620. The integrity test was not run.
+- llama.cpp split across all six (Qwen4-35B-A3B, tensor split) at `-ub 768`: generation about a third faster than
+  through system RAM, long prompts 25-42 % faster, for hours.
+- At `-ub 1024` a card locked (`TLB invalidation failed`, then `GPU is probably locked`) and needed a reboot; so did
+  P2P over the NVLink bridges only, even at `-ub 768`
+  ([troubleshooting](troubleshooting.md#a-card-locks-under-long-p2p-transfers-tlb-invalidation-failed-then-gpu-is-probably-locked)).
 
 <a id="when-p2p-is-not-possible-what-drmshare-tested"></a>
 ## When P2P is not possible: what VRAMShare tested

@@ -134,6 +134,9 @@ problems were found, so use the index or the search to reach yours.
 - [On a Tesla M40 (Maxwell), PyTorch or another NCCL program stops at the start with `Cuda failure 'operation not
   supported'` (`init.cc:519`), or at the first exchange with `Cuda failure 'named symbol not
   found'`](#a-maxwell-card-tesla-m40-nccl-stops-at-the-start)
+- [A program stops with `unspecified launch failure` during heavy P2P traffic, the kernel log shows `TLB invalidation
+  failed` and `GPU is probably locked`, and the card is gone until a reboot](#a-card-locks-under-long-p2p-transfers-tlb-invalidation-failed-then-gpu-is-probably-locked): seen on six Turing cards with
+  large llama.cpp batches.
 
 **With three or more cards**
 
@@ -1873,3 +1876,40 @@ all-reduce. NCCL v2.32.7-1 built for sm_52 alone (Ubuntu's CUDA 12.4, 282 s on 1
 NVIDIA's 2.32.7 in the Tesla P100's process: a 64 MiB all-reduce came out right, and a small DDP job left the weights
 identical on both cards. One build for both cards (two `-gencode`s) and CUDA 12.9 were not tried. CUDA P2P between
 the two Teslas was not on offer there (`nvidia-smi topo -p2p r`: `NS`), so NCCL went through system RAM.
+
+## A card locks under long P2P transfers: `TLB invalidation failed`, then `GPU is probably locked`
+
+**You see:** a program that sends a lot between the cards stops with `CUDA error: unspecified launch failure`, at
+whatever call comes next (an all-reduce, a matrix multiply, a copy). The kernel log (`sudo dmesg`) shows, in this
+order:
+
+```
+NVRM: kgmmuInvalidateTlb_GM107: TLB invalidation failed waiting for prior invalidate (status=0x0000000f), ...
+NVRM: GPU0 dmaFreeMapping_GM107: error updating VA space.
+NVRM: _nvGpuOpsDynBar1Destroy: METHOD3: GPU0 lock acquire failed (0x26); leaking BAR1 range of peer window ...
+NVRM: kwdtWatchdog_IMPL: RC watchdog: GPU is probably locked!  Notify Timeout Seconds: 7
+```
+
+The card stays gone until the next reboot.
+
+**What it means:** one card stopped answering in the middle of P2P traffic, while the driver was changing its memory
+mappings. It was reported on one machine so far: six RTX 2080 Ti 22 GB (Turing) behind a PCIe switch, on this guide's
+patched driver 620.73.04, with llama.cpp sending large batches between all six. Smaller batches ran for hours.
+
+**What to do:**
+
+1. Reboot. Nothing else brings the card back: the driver's state stays broken.
+2. Make each exchange smaller. In llama.cpp, lower the micro-batch: `-ub 768` ran stable where `-ub 1024` locked.
+3. Or send everything through system RAM with `NCCL_P2P_DISABLE=1`: stable at `-ub 1024`, but generation was 24 %
+   slower there. Do not mix the two: `NCCL_P2P_LEVEL=nvl` (P2P over NVLink bridges only, system RAM between the
+   pairs) locked even at `-ub 768`.
+4. With Turing cards on driver 620.73.04, run the [integrity test](glossary.md#integrity-test) on your pairs before
+   long jobs. Turing was verified on 615.71.09 ([turing.md](turing.md)).
+
+**Why it happens:** not known yet. The lines come from the driver's code that updates a card's memory mappings and
+drops the windows other cards use; once the card hangs, that clean-up cannot get its lock and leaks the windows.
+NCCL's settings (protocol, buffer size, `NCCL_CUMEM_ENABLE=0`) changed when it happened, not whether. Whether it
+comes from Turing, from driver 620, from six cards behind one switch or from the NVLink bridges is not tested.
+
+**Where it was found:** an outside report ([the report](../reports/xeon-e5-2695v4_huananzhi-x99-f8_6x-rtx2080ti-22gb-pex88064.md), [issue 12](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/12)).
+

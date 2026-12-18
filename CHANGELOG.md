@@ -9,6 +9,12 @@
 
 ## 2026-12-18
 
+- [Six RTX 2080 Ti 22 GB behind a PEX88064 switch on a Huananzhi X99-F8](reports/xeon-e5-2695v4_huananzhi-x99-f8_6x-rtx2080ti-22gb-pex88064.md), a reader's report and the
+  first Turing machine on driver 620.73.04: P2P on all 15 pairs, and llama.cpp across all six generated about a third
+  faster than through system RAM at `-ub 768`. At `-ub 1024` a card locked under the long transfers and needed a
+  reboot: a new [troubleshooting entry](docs/troubleshooting.md#a-card-locks-under-long-p2p-transfers-tlb-invalidation-failed-then-gpu-is-probably-locked) by its kernel-log lines, with
+  the way round. [turing.md](docs/turing.md) and [compatibility.md](docs/compatibility.md#six-rtx-2080-ti-22-gb-behind-a-pex88064-switch-on-a-huananzhi-x99-f8)
+  have the machine.
 - [Three RTX 3060s (GA104), two behind the chipset of a Gigabyte X570 UD](reports/ryzen5-3600_gigabyte-x570-ud_rtx3060-ga104_2x-rtx3060-ga104-chipset.md),
   a reader's report: P2P between the two chipset cards without the shim, and llama.cpp across them read prompts 14 %
   faster than through system RAM and generated 4 % faster. VRAMShare's NCCL fork with nothing set kept P2P and

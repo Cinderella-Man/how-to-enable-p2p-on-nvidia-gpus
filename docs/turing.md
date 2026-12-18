@@ -17,7 +17,9 @@
   T3, T4), the undo and the results.
 
 **Experimental.** Every piece below was verified on one pair, one board and one driver version: 615.71.09. With
-620.73.04, which the procedure installs now, these steps have not been run yet. Run the
+620.73.04, which the procedure installs now, I have not run them yet. One reader's six RTX 2080 Ti got P2P on all
+pairs with it, and a card locked under long transfers with large llama.cpp batches
+([the report](../reports/xeon-e5-2695v4_huananzhi-x99-f8_6x-rtx2080ti-22gb-pex88064.md)). Run the
 [integrity test](glossary.md#integrity-test), which compares every byte that crosses, on your own pair before
 trusting it, and keep a way to reach the machine if it hangs.
 
@@ -169,6 +171,7 @@ the switch to driver 580.
 | RTX 2060 + GTX 1650 SUPER, two different chips | B550 board: one [chipset slot](glossary.md#cpu-slot-cpu-lanes-chipset-slot), one CPU slot | works: integrity test passed twice | [below](#rtx-2060--gtx-1650-super-two-different-chips-one-in-a-chipset-slot-works) |
 | Four RTX 2080 Ti, identical chips (TU102) | Intel X79 board | works with this guide: integrity test passed on all six pairs | [outside report](../reports/xeon-e5-2680v2_x79_4x-rtx2080ti.md) |
 | Five RTX 2080 Ti 22 GB | four-socket server | copied byte-exact too, but between sockets slower than through system RAM | [outside report](../reports/4x-xeon-e7-8890v4_hp-proliant-dl580-gen9_5x-rtx2080ti-22gb.md) |
+| Six RTX 2080 Ti 22 GB, identical chips (TU102), on driver 620.73.04 | X99 board, all six behind a PEX88064 switch, three NVLink bridges | works with limits: P2P on all 15 pairs, llama.cpp a third faster than through system RAM at `-ub 768`; at `-ub 1024` a card locks; data not checked | [outside report](../reports/xeon-e5-2695v4_huananzhi-x99-f8_6x-rtx2080ti-22gb-pex88064.md) |
 | RTX 2070 (TU106) + RTX 3060, a card of the next generation | X570 board | the RTX 2070 reached the RTX 3060 through [mixed-generations.md](mixed-generations.md) | [third outside report](../reports/ryzen7-5800x_asus-tuf-gaming-x570-pro_rtx2070_rtx3060-chipset.md) |
 
 As far as I could find, the test rig's pair is the first integrity-verified P2P between two different Turing chips.

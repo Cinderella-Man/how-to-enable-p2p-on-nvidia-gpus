@@ -180,6 +180,8 @@ came up, on the test rig unless noted. By source:
 - **An outside report with five RTX 2080 Ti on a four-socket server**: P2P between two CPU sockets, the integrity
   test's time limit and the driver's log line for a card whose window was not grown.
 - **A reader's machine lent to me, with a Tesla M40 and a Tesla P100**: NCCL stopping at the start on a Maxwell card.
+- **An outside report with six RTX 2080 Ti 22 GB behind a PCIe switch**: a card locking under long P2P transfers on
+  driver 620.73.04 (`TLB invalidation failed`, then `GPU is probably locked`).
 - **Other outside reports**: `OK` with nothing arriving between two cards behind one chipset, an RTX 50 card with
   16 GB whose copies lose their data, a card that stays in P2 after the integrity test, and other modprobe.d lines
   that stop `p2p-install.sh`.
