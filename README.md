@@ -13,9 +13,9 @@ too, and are marked experimental.
 there Windows' own driver keeps the cards. On a Windows PC, install Ubuntu 26.04 beside Windows (dual boot; a second SSD is
 the simplest) and run your models from Linux.
 
-- **Cards where CUDA P2P does not work**: any two cards on an Intel Core CPU, cards of different generations such as
-  a Tesla V100 beside an RTX 3090, or an NVIDIA card beside an AMD or Intel card? See
-  [VRAMShare](#when-p2p-is-not-possible-vramshare).
+- **Two cards on an Intel Core CPU, cards of different generations such as a Tesla V100 beside an RTX 3090, or an
+  NVIDIA card beside an AMD or Intel card?** See [VRAMShare](#when-p2p-is-not-possible-vramshare): those cards share
+  video memory directly.
 - **A word you do not know** (P2P, NCCL, BAR1, chipset slot)? [The glossary](docs/glossary.md) explains each in a
   sentence or two.
 - **Let your AI set it up.** Pick your cards on [the setup page](https://cinderella-man.github.io/how-to-enable-p2p-on-nvidia-gpus/) and paste the message it gives you into
