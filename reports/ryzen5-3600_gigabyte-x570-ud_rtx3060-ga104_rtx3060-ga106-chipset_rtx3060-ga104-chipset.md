@@ -50,10 +50,11 @@ and the AMD B550 tried before, two cards behind one chipset got nothing through.
   model, which fits on two cards, the third card added no speed. The reader's numbers:
   [syv-ai/HyperQwen#575](https://github.com/syv-ai/HyperQwen/issues/575#issuecomment-7745697087).
 - **The two chipset cards again, both GA104:** later the reader swapped the GA106 for a third GA104, in the same
-  chipset slot. That pair passed the integrity test without the shim, 264 of 264 cases, 6.45 GB/s each way.
+  chipset slot. That pair passed the integrity test without the shim, 264 of 264 cases, 6.45 GB/s each way. That
+  layout has [its own report](ryzen5-3600_gigabyte-x570-ud_rtx3060-ga104_2x-rtx3060-ga104-chipset.md), with llama.cpp over P2P against system RAM.
 
 **Not tested:** the model without the shim (the GA106 was gone by then), so what P2P bought there is not measured;
-training; the kernel log during the runs; VRAMShare between the two chipset cards.
+training; the kernel log during the runs.
 
 ## Memory sharing on the same chipset pair (2026-12-17)
 

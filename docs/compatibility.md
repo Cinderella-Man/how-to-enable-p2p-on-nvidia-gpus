@@ -101,6 +101,7 @@ Every setup tried so far. Each row links to its section [below](#each-setup-in-d
 | [Four RTX 3060s behind a PCIe switch](#four-rtx-3060s-behind-a-pex8749-switch-on-an-asus-b650) | ASUS PRIME B650-PLUS, a PEX8749 switch card | **works** on the three GA106 pairs; the GA104 got no CUDA peer access (the shim not tried) |
 | [Two RTX 3060s (GA104)](#two-rtx-3060s-ga104-on-an-msi-b550-a-pro) | MSI B550-A PRO, one card in the chipset slot | **works**, at the chipset slot's 3 GB/s |
 | [Three RTX 3060s, two different chips](#three-rtx-3060s-two-different-chips-on-a-gigabyte-x570-ud) | Gigabyte X570 UD, two cards behind the chipset | **works** with the chip shim, the two chipset cards included |
+| [Three RTX 3060s (GA104), two behind the chipset](#three-rtx-3060s-ga104-two-behind-the-chipset-of-a-gigabyte-x570-ud) | Gigabyte X570 UD, the same machine with one chip | **works** without the shim; llama.cpp prompts 14 % faster than through system RAM, generation 4 %, and 7 % more with the NCCL fork |
 | [Two RTX 3080 20GB, the patch author's machine](../reports/xeon-e5-2696v4_x99_2x-rtx3080-20gb.md) | X99, Xeon E5-2696 v4 | **works**: 10.27 GB/s one way, 19.33 both ways (the original repository) |
 | [Two RTX 3080 20GB](../reports/threadripper-1920x_asus-rog-zenith-extreme_2x-rtx3080-20gb.md) | ASUS ROG Zenith Extreme, Threadripper 1920X | **works**: vLLM prompts 71-115 % faster than stock (the original repository) |
 | [Two RTX 3080 Ti 20GB](../reports/xeon-e5-2686v4_x99_2x-rtx3080ti-20gb.md) | X99, Xeon E5-2686 v4 | **works**: integrity test passed (the original repository) |
@@ -430,7 +431,21 @@ every pair.**
 - NCCL used P2P between all three cards only with the shim and `NCCL_P2P_LEVEL=PHB` together: a 16 MiB all-reduce
   took 22 % less time.
 - A 35B vision model (HyperQwen on vLLM) ran split across all three cards over P2P, with the shim.
-- After the GA106 went out for a third GA104, the two chipset cards (now both GA104) passed again, without the shim.
+- After the GA106 went out for a third GA104, the two chipset cards (now both GA104) passed again, without the shim
+  ([that layout](#three-rtx-3060s-ga104-two-behind-the-chipset-of-a-gigabyte-x570-ud)).
+
+### Three RTX 3060s (GA104), two behind the chipset of a Gigabyte X570 UD
+
+Outside report: the machine above with its GA106 swapped for a third GA104, so all three cards are one chip; two of
+them in the X570's chipset slots, one in the CPU slot; this guide's patched driver 620.73.04 with the opt-in, no shim
+([the report](../reports/ryzen5-3600_gigabyte-x570-ud_rtx3060-ga104_2x-rtx3060-ga104-chipset.md), [geforce-dynbar1-p2p#3](https://github.com/Cinderella-Man/geforce-dynbar1-p2p/issues/3#issuecomment-7817054173)).
+**Works: integrity test passed on the two chipset cards.**
+
+- The two chipset cards passed without the shim, at 6.45 GB/s each way.
+- llama.cpp split across them (Qwen3.6-35B-A3B, tensor split): prompts 14 % faster over P2P than through system
+  RAM, generation 4 % faster.
+- VRAMShare's NCCL fork ([procedure step 15](procedure.md#rtx-30-cards-an-nccl-that-is-faster-over-p2p)) with nothing
+  set: generation another 7 % faster, prompts level, 4 % less GPU energy per token.
 
 <a id="when-p2p-is-not-possible-what-drmshare-tested"></a>
 ## When P2P is not possible: what VRAMShare tested

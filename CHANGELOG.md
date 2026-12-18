@@ -9,6 +9,13 @@
 
 ## 2026-12-18
 
+- [Three RTX 3060s (GA104), two behind the chipset of a Gigabyte X570 UD](reports/ryzen5-3600_gigabyte-x570-ud_rtx3060-ga104_2x-rtx3060-ga104-chipset.md),
+  a reader's report: P2P between the two chipset cards without the shim, and llama.cpp across them read prompts 14 %
+  faster than through system RAM and generated 4 % faster. VRAMShare's NCCL fork with nothing set kept P2P and
+  generated another 7 % faster, with 4 % less GPU energy per token: the first measurement of
+  [step 15](docs/procedure.md#rtx-30-cards-an-nccl-that-is-faster-over-p2p)'s fork outside my machines, now beside
+  its RTX 3090 numbers. [compatibility.md](docs/compatibility.md#three-rtx-3060s-ga104-two-behind-the-chipset-of-a-gigabyte-x570-ud) has the new layout, and the earlier
+  layout's report points to it.
 - [A Maxwell card: NCCL stops at the start](docs/troubleshooting.md#a-maxwell-card-tesla-m40-nccl-stops-at-the-start): a Tesla M40 has no CUDA memory pools,
   which NCCL 2.23 to 2.31 (PyTorch 2.14 ships 2.29.3) set up when they start, and NVIDIA's NCCL builds carry no
   Maxwell code. NCCL 2.32.7 built for the M40 with a CUDA 12 toolkit, loaded in place of PyTorch's, works: an M40 +
