@@ -124,7 +124,7 @@ Every setup tried so far. Each row links to its section [below](#each-setup-in-d
 | RTX 3080 pair (a 12 GB and a 10 GB card, swapped in for the 3090s) | **works**: P2P on at boot, integrity test passed twice, all benchmarks run twice with the same results, same speeds as the 3090s |
 | Boot install: P2P on at every boot, with Ubuntu's default udev rules and `nvidia-persistenced` | **verified** over two reboots |
 | Boot install with VRAMShare's change in the same build: P2P and VRAMShare at every boot (three RTX 3090, X570) | **verified** over one reboot (2026-11-30) |
-| Driver 620.73.04, the one the procedure installs now: the way up from 615.71.09, the build, the trial load, the integrity test, the boot install and a reboot (three RTX 3090, X570) | **verified** 2026-12-11. On 2026-12-18 an AI agent with only this repository followed `SETUP-WITH-AI.md` on an installed machine (an RTX 3060 + RTX 3090 on a B550), from NVIDIA's closed 580 to P2P at every boot: the integrity test `ALL PASS` on the trial load, then after one reboot `p2p-check.sh` `SETUP OK` and CUDA peer access through the shim ([report](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md)). The procedure in order from a fresh install has not been run with 620.73.04 |
+| Driver 620.73.04, the one the procedure installs now: the way up from 615.71.09, the build, the trial load, the integrity test, the boot install and a reboot (three RTX 3090, X570) | **verified** 2026-12-11. On 2026-12-18 an AI agent with only this repository followed `SETUP-WITH-AI.md` on an installed machine (an RTX 3060 + RTX 3090 on a B550), from NVIDIA's closed 580 to P2P at every boot: the integrity test `ALL PASS` on the trial load, then after one reboot `p2p-check.sh` `SETUP OK` and CUDA peer access through the shim, and after a second reboot the integrity test `ALL PASS` on the boot install; step 18 back to stock afterwards ([report](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md)). The procedure in order from a fresh install has not been run with 620.73.04 |
 | Kernel-update and rollback steps (17-18) | step 17 **verified** for a new kernel (2026-11-30, three RTX 3090s, a second installed kernel standing in; a real kernel update through apt not run); step 18 run with `--live` back to stock (2026-11-28) |
 | Security review of everything in the fork that is not NVIDIA's code | [no malicious code found](security-review.md) |
 | When P2P is not possible: memory sharing with VRAMShare ([vramshare](https://github.com/Cinderella-Man/vramshare)) | **works**, not P2P: Vulkan programs, and NCCL programs through its fork (llama.cpp's CUDA backend, PyTorch DDP, vLLM; vLLM on a V100 through volta-forever): Tesla V100 with an RTX 3090, an RTX 2060 or a GTX 1070 Ti on driver 580; RTX 2060 + RTX 3060 on 580, 595 and 615. Every copy byte-exact, as fast as CUDA P2P in the same slots; results in its repository |
@@ -210,7 +210,14 @@ trial load of driver 620.73.04 with the RTX 3060 opted in (`P2P_ENABLE=1`), and 
 - At every boot, with the RTX 3060's opt-in written by `p2p-enable.sh` (procedure step 16): set up by an AI agent
   with only this repository, from NVIDIA's closed 580. The integrity test passed on the trial load before the install;
   after one reboot `p2p-check.sh` said `SETUP OK`, the driver had loaded once, and CUDA paired the cards through the
-  shim. The integrity test was not repeated in the boot setup yet.
+  shim. After a second reboot the integrity test passed on the boot install too (264 cases, 3.28 / 2.98 GB/s).
+- llama.cpp: layer split, the default, for long prompts (1.7-1.8 times tensor split's speed); tensor split with the
+  RTX 3090 taking three quarters (`-ts 3/1`) for chat, where P2P adds about 20 % to prompts and 5-7 % to answers. At
+  the even split P2P was 9 % slower than without
+  ([which split for which job](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md#which-split-for-which-job)).
+- Blender's "Distribute memory across devices" appears with the shim and splits a scene between the cards, but
+  rendered 65 times slower than the RTX 3090 alone: each card reads the other's textures across the chipset link
+  ([the report](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md#blender-cycles-distribute-memory)).
 
 ### Two Tesla V100s, on NVIDIA's stock driver 580
 

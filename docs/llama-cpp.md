@@ -7,6 +7,9 @@
   sending straight to each other, took them to 1,695. Generation went from 32.5 to 51.2 and 54.7. Two cards gain far
   less from NCCL (4 % on two RTX 3090s, 46 % on an RTX 3060 + GTX 1070 Ti): without NCCL, llama.cpp has an all-reduce
   of its own for exactly two cards. Layer split, llama.cpp's default, gains nothing: it does not use NCCL.
+- **Which split:** with two different cards, llama.cpp's default layer split reads long prompts fastest, and tensor
+  split with the bigger card taking more answers fastest in a chat
+  ([below](#two-different-cards-which-split-for-which-job)).
 - **Who it is for:** anyone who runs llama.cpp on two or more NVIDIA cards and can rebuild it. It works with P2P and
   without, also for cards that cannot have P2P, such as a Tesla V100 beside an RTX 3090.
 - **What you need first:** the steps to build and run it are in
@@ -81,3 +84,30 @@ An [all-reduce](glossary.md#all-reduce) is the step where the cards add up their
 - **Speculative decoding** adds more to generation on the same cards: Qwen3.8-27B 55 -> 92.9 tokens/s with its own
   MTP layer (tensor split, P2P still worth 9 % there), Qwen3.8-Flash-Next 75.8 -> 112.6 with a DFlash2 draft (layer
   split, which costs prompt speed): [three-cards.md](three-cards.md#llamacpp-speculative-decoding).
+
+<a id="two-different-cards-which-split-for-which-job"></a>
+## Two different cards: which split for which job
+
+- **What you get:** the faster of llama.cpp's two ways to split a model, for what you do with it, when your cards
+  differ: an RTX 3060 beside an RTX 3090, or one card in a slow slot.
+- **What to know first:** layer split, llama.cpp's default, gives each card whole layers. Tensor split (`-sm tensor`)
+  gives every card a part of every layer, and the cards add up their parts after each one: that is what NCCL and P2P
+  speed up. `-ts` sets each card's share, in the order llama.cpp lists the cards when it starts.
+
+| What you mostly do | Use | RTX 3060 + RTX 3090, `llama-server`, prompt / answer tokens/s |
+|---|---|---|
+| Long prompts: documents, large code, a long chat read back in | layer split (the default); `-ts 5/2` here, a little more on the RTX 3090 than its share of the memory (4-5 % faster than `2/1`) | 1,580 / 28.1 (Qwen3.8-27B Q5_K_S), 1,714 / 20.0 (Q8_0) |
+| Chat: short questions, long answers | `-sm tensor`, the bigger card taking more (`-ts 3/1` here), with P2P | 910 / 41.4 (Q5_K_S), 947 / 31.5 (Q8_0) |
+
+- **Not the even split.** `-sm tensor` without `-ts` splits evenly. On this pair that was the slowest tensor split, and
+  with P2P its prompts were 9 % slower than through system RAM. With the RTX 3090 taking three quarters, P2P added
+  19-22 % to prompts and 5-7 % to answers instead.
+- **A model that fits your bigger card** may run as well there alone (`CUDA_VISIBLE_DEVICES=0`): the RTX 3090 alone
+  answered at 39.0 tokens/s against 41.4 for the best tensor split, and read prompts at 1,350, faster than any tensor
+  split. The second card then buys long prompts (layer split) or those 6 %.
+- **One load has one split.** A server for chat takes the chat row; a batch job over long documents the other.
+- **With a card behind the chipset leave `NCCL_P2P_READ_ENABLE` unset**: it cost 40-45 % of prompt speed on this pair.
+- Measured on one pair: an RTX 3060 on CPU lanes, an RTX 3090 behind a B550 chipset at PCIe 3.0 x4, the patched driver
+  with the RTX 3060's opt-in and the chip shim, a 7,714-token request, a `q8_0` cache. Another pair moves the numbers:
+  time both splits with your own model. Every ratio and prompt length:
+  [the report](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md#which-split-for-which-job).

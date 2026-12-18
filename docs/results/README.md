@@ -97,9 +97,9 @@ ran at it:
   20GB"; `p2p-install.sh` warns when installed 615 packages are not held; shellcheck 0.11 clean. Checked with the
   fork's stand-in tests (34 cases pass, run as a normal user) and its preflight on the three-card machine (`RTX 3090`
   for each card, `the 22 installed 615 packages are held`); the driver code is `85929ec`'s.
-- **`cfcccdc`**, the pin from 2026-12-11 to 2026-12-18: the same changes on NVIDIA's 620.73.04, a port by a reader ([security
-  review](../security-review.md#the-62073-04-version)). **Run on 2026-12-11** on the three RTX 3090s on the X570 (Ubuntu
-  26.04.1, kernel 7.0.0-48): the way up from the 615 install ([procedure step
+- **`cfcccdc`**, the pin from 2026-12-11 to 2026-12-18: the same changes on NVIDIA's 620.73.04, a port by a reader
+  ([security review](../security-review.md#the-62073-04-version)). **Run on 2026-12-11** on the three RTX 3090s on the
+  X570 (Ubuntu 26.04.1, kernel 7.0.0-48): the way up from the 615 install ([procedure step
   17](../procedure.md#from-61571-09-to-62073-04)), the build with VRAMShare's `nvidia-drm` change in it, the trial load,
   the integrity test `ALL PASS` on all three pairs, the boot install and one reboot. **Run on 2026-12-18** on the B550
   test rig with an RTX 3060 (CPU slot) and an RTX 3090 (chipset slot), Ubuntu 26.04.1, kernel 7.0.0-48, by an AI agent
@@ -109,10 +109,12 @@ ran at it:
   PASS` (264 cases, 3.28 / 2.92 GB/s, both ways at once 5.47), the RTX 3060's opt-in for every boot, the boot install
   and one reboot: `p2p-check.sh` `SETUP OK`, the driver loaded once from `updates/p2p`, CUDA peer access through the
   shim. Where the pages held the agent up (27 places), they now say what it needed ([CHANGELOG](../../CHANGELOG.md)).
-  **Not run at this pin:** the procedure in order from a fresh install (step 3's fresh install of the 620 packages, step
-  16a on a fresh install), the integrity test in the boot setup of an opt-in card, a build without VRAMShare's change,
-  step 18 with the 620 scripts, two RTX 3090s or two RTX 3080s on the B550 test rig, the Turing boxes, and the
-  two-generation boxes (their `libcuda` script was applied to a copy of 620.73.04's library, not run on a mixed pair).
+  Then a second reboot, the integrity test on the boot install `ALL PASS` (264 cases, 3.28 / 2.98 GB/s, both ways at
+  once 5.54), and step 18 (`p2p-fallback.sh --yes`, the 620 packages swapped back for the held closed 580): the stock
+  driver after the reboot. **Not run at this pin:** the procedure in order from a fresh install (step 3's fresh install
+  of the 620 packages, step 16a on a fresh install), a build without VRAMShare's change, two RTX 3090s or two RTX 3080s
+  on the B550 test rig, the Turing boxes, and the two-generation boxes (their `libcuda` script was applied to a copy of
+  620.73.04's library, not run on a mixed pair).
 - **`35e997e`**, the pin since 2026-12-18: scripts only, the driver code is `cfcccdc`'s, so its runs above hold.
   `p2p-check.sh --integrity` ends in `NO P2P ON THIS MACHINE` when the driver refuses every pair by design; the
   integrity test's build finds `/usr/local/cuda` under `sudo` and takes the newest toolkit the driver runs;
@@ -184,5 +186,8 @@ came up, on the test rig unless noted. By source:
   rebuilt.
 - **VRAMShare's boot install meeting this guide's**: the entry on `zz-vramshare.conf`. The two installs refuse each
   other.
-- **The three RTX 3090s on an X570** ([three-cards.md](../three-cards.md)): the last two entries, NCCL reading
-  instead of writing over P2P, and NCCL slower when the cards were idle at its start.
+- **The three RTX 3090s on an X570** ([three-cards.md](../three-cards.md)): NCCL reading instead of writing over
+  P2P, and NCCL slower when the cards were idle at its start.
+- **The RTX 3060 + RTX 3090 on a B550**
+  ([report](../../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md)): step 3's `apt` stopping
+  on held packages, met by an AI agent setting the machine up, and NCCL hanging with `NCCL_P2P_USE_CUDA_MEMCPY=1`.

@@ -1309,7 +1309,10 @@ it, and why three cards gain far more from it than two: [llama-cpp.md](llama-cpp
    ([troubleshooting](troubleshooting.md#nccl-goes-via-shm-although-cuda-offers-peer-access)). Leave
    `NCCL_P2P_READ_ENABLE` unset for llama.cpp unless you have timed it: on two readers' machines with every card on
    CPU lanes it made prompts 15 % and 45 % slower, and with a card behind the chipset large exchanges were 43 % slower
-   ([troubleshooting](troubleshooting.md#nccl-over-p2p-on-amd-cpu-lanes-faster-when-the-cards-read-nccl_p2p_read_enable1)).
+   ([troubleshooting](troubleshooting.md#nccl-over-p2p-on-amd-cpu-lanes-faster-when-the-cards-read-nccl_p2p_read_enable1));
+   on an RTX 3060 + RTX 3090 with the RTX 3090 behind the chipset it cost llama.cpp 40-45 % of prompt speed. Leave
+   `NCCL_P2P_USE_CUDA_MEMCPY` unset too: there llama.cpp hung at its first exchange with it
+   ([troubleshooting](troubleshooting.md#nccl-hangs-at-the-first-exchange-with-nccl_p2p_use_cuda_memcpy1)).
    **Cards with different amounts of memory need `-ts` too**: `-sm tensor` gives every card an equal share of each
    layer (the default layer split divides by free memory instead), so the smaller card fills up first, and llama.cpp's
    automatic fit (`--fit`, on by default in `llama-server`) does not handle `-sm tensor`. Split by memory, in the order
@@ -1318,6 +1321,10 @@ it, and why three cards gain far more from it than two: [llama-cpp.md](llama-cpp
    8 GB ran out of memory on the 8 GB card with Qwen3-30B-A3B (17.3 GiB) at the even split
    ([#6](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/6)); a split by memory was not
    tried there.
+   **Which split for which job**: on an RTX 3060 + RTX 3090, llama.cpp's default layer split read long prompts 1.7-1.8
+   times as fast as tensor split, and `-sm tensor -ts 3/1` (the RTX 3090 taking three quarters) answered a chat 47-57 %
+   faster than layer split. With P2P the even split was the slowest of all
+   ([llama-cpp.md](llama-cpp.md#two-different-cards-which-split-for-which-job)).
 
 NCCL matters most from three cards on. With two cards llama.cpp's own two-card all-reduce comes close (two RTX 3090s
 on CPU lanes, tokens per second, [prompt](glossary.md#prompt-processing-and-generation) 2048 / generation:

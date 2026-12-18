@@ -129,6 +129,8 @@ problems were found, so use the index or the search to reach yours.
 - [vLLM or PyTorch is fast in one start and slower in the next, with nothing
   changed](#nccl-slower-in-some-starts-than-in-others-the-cards-were-idle-when-it-started): the cards were idle when
   NCCL started.
+- [llama.cpp (or another NCCL program) stops at its first exchange, both cards at 100 % with little power drawn, after
+  setting `NCCL_P2P_USE_CUDA_MEMCPY=1`](#nccl-hangs-at-the-first-exchange-with-nccl_p2p_use_cuda_memcpy1)
 
 **With three or more cards**
 
@@ -1788,3 +1790,31 @@ Release them with a pattern that takes held packages: `dpkg -l` marks them `hi`,
 **Where it was found:** an AI agent following `SETUP-WITH-AI.md` on my test rig, which ran NVIDIA's closed 580.178.04
 with its 21 packages held ([the report](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md)).
 
+<a id="nccl-hangs-at-the-first-exchange-with-nccl_p2p_use_cuda_memcpy1"></a>
+## NCCL hangs at the first exchange with `NCCL_P2P_USE_CUDA_MEMCPY=1`
+
+**You see:** with `NCCL_P2P_USE_CUDA_MEMCPY=1` set, NCCL's log shows `via P2P/CUMEM/CE`, and then nothing more: the
+program never finishes its first exchange between the cards. `nvidia-smi` shows both cards at 100 % use while drawing
+little power, and the kernel log has no `Xid` or other line.
+
+**What it means:** the setting makes NCCL move data between the cards with the copy engines instead of its own GPU code.
+On my RTX 3060 + RTX 3090 with the chip shim the first all-reduce never finished, and nothing moved for half an hour.
+The cards are not damaged: they spin, waiting.
+
+**What to do:** stop the program (`kill` its process; the cards come free), and unset the variable:
+
+```bash
+unset NCCL_P2P_USE_CUDA_MEMCPY
+```
+
+Expected: the log shows `via P2P/direct pointer` (or `via P2P/CUMEM` with one process per card) and the program runs.
+NCCL's default ran in every other run on this pair.
+
+**Why it happens:** not known yet. The program's main thread waited inside the CUDA library, and NCCL's helper thread
+kept polling for work that never completed. CUDA's own copies between the same two cards, which also use the copy
+engines, passed the integrity test. Whether it is the shim, the chipset link or this NCCL mode on any GeForce pair is
+not tested; I ran it once.
+
+**Where it was found:** llama.cpp `ce8635e` with NCCL 2.32.6, tensor split, on my test rig with an RTX 3060 on CPU lanes
+and an RTX 3090 behind a B550 chipset, the patched driver at every boot
+([the report](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md#which-split-for-which-job)).

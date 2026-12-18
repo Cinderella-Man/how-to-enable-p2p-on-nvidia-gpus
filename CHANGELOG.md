@@ -9,6 +9,17 @@
 
 ## 2026-12-18
 
+- **llama.cpp with two different cards: which split for which job.** On an RTX 3060 + RTX 3090, llama.cpp's default
+  layer split read long prompts 1.7-1.8 times as fast as tensor split, and `-sm tensor -ts 3/1` (the bigger card taking
+  three quarters) answered a chat 47-57 % faster than layer split, with P2P adding about 20 % to prompts. At the even
+  split P2P was 9 % slower than without:
+  [llama-cpp.md](docs/llama-cpp.md#two-different-cards-which-split-for-which-job), [procedure step
+  15](docs/procedure.md#llamacpp-build-it-with-nccl). A troubleshooting entry for NCCL hanging with
+  `NCCL_P2P_USE_CUDA_MEMCPY=1`.
+- **The RTX 3060 + RTX 3090 report:** a second reboot with the boot install, the integrity test `ALL PASS` on it, every
+  llama.cpp split and ratio, and Blender's "Distribute memory across devices", which the chip shim makes appear and
+  which rendered 65 times slower with one card behind the chipset
+  ([the report](reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md)).
 - **The fork's scripts fixed where the AI agent's run tripped on them; the pins move.** The fork's pin is now `35e997e`
   ([step 8](docs/procedure.md#8-get-the-patched-driver-source); scripts only, the driver code is `cfcccdc`'s):
   step 14's integrity test builds with the newest CUDA toolkit the driver runs, from `/usr/local/cuda` too, so
