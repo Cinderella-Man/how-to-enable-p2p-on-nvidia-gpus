@@ -9,6 +9,10 @@
 
 ## 2026-12-18
 
+- [A Maxwell card: NCCL stops at the start](docs/troubleshooting.md#a-maxwell-card-tesla-m40-nccl-stops-at-the-start): a Tesla M40 has no CUDA memory pools,
+  which NCCL 2.23 to 2.31 (PyTorch 2.14 ships 2.29.3) set up when they start, and NVIDIA's NCCL builds carry no
+  Maxwell code. NCCL 2.32.7 built for the M40 with a CUDA 12 toolkit, loaded in place of PyTorch's, works: an M40 +
+  Tesla P100 all-reduce came out right, and DDP across both left the weights identical.
 - **llama.cpp with two different cards: which split for which job.** On an RTX 3060 + RTX 3090, llama.cpp's default
   layer split read long prompts 1.7-1.8 times as fast as tensor split, and `-sm tensor -ts 3/1` (the bigger card taking
   three quarters) answered a chat 47-57 % faster than layer split, with P2P adding about 20 % to prompts. At the even

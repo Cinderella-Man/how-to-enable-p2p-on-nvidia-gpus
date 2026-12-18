@@ -131,6 +131,9 @@ problems were found, so use the index or the search to reach yours.
   NCCL started.
 - [llama.cpp (or another NCCL program) stops at its first exchange, both cards at 100 % with little power drawn, after
   setting `NCCL_P2P_USE_CUDA_MEMCPY=1`](#nccl-hangs-at-the-first-exchange-with-nccl_p2p_use_cuda_memcpy1)
+- [On a Tesla M40 (Maxwell), PyTorch or another NCCL program stops at the start with `Cuda failure 'operation not
+  supported'` (`init.cc:519`), or at the first exchange with `Cuda failure 'named symbol not
+  found'`](#a-maxwell-card-tesla-m40-nccl-stops-at-the-start)
 
 **With three or more cards**
 
@@ -1818,3 +1821,55 @@ not tested; I ran it once.
 **Where it was found:** llama.cpp `ce8635e` with NCCL 2.32.6, tensor split, on my test rig with an RTX 3060 on CPU lanes
 and an RTX 3090 behind a B550 chipset, the patched driver at every boot
 ([the report](../reports/ryzen9-3900x_msi-mpg-b550-gaming-plus_rtx3060_rtx3090-chipset.md#which-split-for-which-job)).
+
+## A Maxwell card (Tesla M40): NCCL stops at the start
+
+**You see:** a program that uses NCCL (PyTorch with the `nccl` backend, nccl-tests) on a Maxwell card such as a Tesla
+M40 stops before its first exchange: `Cuda failure 'operation not supported'`; with `NCCL_DEBUG=INFO`, `init.cc:519
+NCCL WARN Cuda failure 'operation not supported'`. With NVIDIA's NCCL 2.32 (the `nvidia-nccl-cu12` package), or any
+NCCL built without Maxwell code, it gets further and stops at the first exchange: `Cuda failure 'named symbol not
+found'` from `ncclLaunchKernel`.
+
+**What it means:** two things keep NCCL off the card. NCCL 2.23 to 2.31 (PyTorch 2.14 ships 2.29.3) set up a CUDA
+memory pool when they start, and a Tesla M40 has none (its driver reports `MEMORY_POOLS_SUPPORTED = 0`); NCCL 2.32.3
+and later check first and do without. And NVIDIA's own builds of NCCL carry code for Pascal and newer cards only.
+
+**What to do:** build NCCL 2.32.3 or newer for your cards with a CUDA 12 toolkit. The CUDA 13.5 of
+[the benchmarks](benchmarks.md) no longer builds for Maxwell. Your cards' numbers (`5.2` for a Tesla M40, `6.0` for a
+Tesla P100):
+
+```bash
+nvidia-smi --query-gpu=name,compute_cap --format=csv
+```
+
+One `-gencode` for each number, here a Tesla M40 and a Tesla P100, with NVIDIA's CUDA 12.9 in `/usr/local/cuda-12.9`:
+
+```bash
+git clone --depth 1 -b v2.32.7-1 https://github.com/NVIDIA/nccl.git ~/nccl-maxwell
+cd ~/nccl-maxwell
+make -j8 src.build CUDA_HOME=/usr/local/cuda-12.9 \
+  NVCC_GENCODE="-gencode=arch=compute_52,code=sm_52 -gencode=arch=compute_60,code=sm_60"
+```
+
+With Ubuntu's CUDA package (`nvidia-cuda-toolkit`, 12.4) instead, use `CUDA_HOME=/usr
+CUDA_LIB=/usr/lib/x86_64-linux-gnu NVCC=/usr/bin/nvcc`: for this build its age does not matter. Then start every
+process of the job with the new library loaded first:
+
+```bash
+LD_PRELOAD=~/nccl-maxwell/build/lib/libnccl.so.2 python3 train.py
+```
+
+Expected, with `NCCL_DEBUG=INFO`: `NCCL version 2.32.7` and `CUDA memory pools are not supported on device 0; using
+synchronous allocations`, then the program runs. `torch.cuda.nccl.version()` keeps printing the version PyTorch was
+built with.
+
+**Why it happens:** the memory pool came into NCCL's start-up in 2.23 without a check for cards that lack it; 2.32.3
+added the check. NCCL's default build targets start at Pascal (sm_60), so its prebuilt libraries skip Maxwell.
+
+**Where it was found:** a Tesla M40 24GB beside a Tesla P100 on a reader's machine lent to me (NVIDIA 580.196.07,
+PyTorch 2.14.1+cu126), 2026-12-18 ([the report, in VRAMShare's repository](https://github.com/Cinderella-Man/vramshare/blob/main/reports/ryzen5-5500_msi-x470-gaming-plus_arc-b580_tesla-p100_tesla-m40-24gb-chipset.md)). The bundled NCCL 2.29.3 stopped
+at `init.cc:519`, the line that creates the memory pool; NVIDIA's 2.32.7 got past it and stopped at the first
+all-reduce. NCCL v2.32.7-1 built for sm_52 alone (Ubuntu's CUDA 12.4, 282 s on 12 threads) ran on the M40, with
+NVIDIA's 2.32.7 in the Tesla P100's process: a 64 MiB all-reduce came out right, and a small DDP job left the weights
+identical on both cards. One build for both cards (two `-gencode`s) and CUDA 12.9 were not tried. CUDA P2P between
+the two Teslas was not on offer there (`nvidia-smi topo -p2p r`: `NS`), so NCCL went through system RAM.
