@@ -132,6 +132,7 @@ Read its section **Your setup** and pick the path:
 | Plain NCCL through system RAM: no faster route | nothing to install | stop. Tell the owner why, in `which-setup.py`'s words, and what [docs/boards.md](docs/boards.md) says about their slots |
 | NVIDIA's own driver (open modules) for RTX 50 P2P; RTX 40 "opt-in per card"; Maxwell "not tested"; RTX 3050, 3060 Ti, 3070 or 3070 Ti | not tested here | stop. Tell the owner what [docs/compatibility.md](docs/compatibility.md) says for their cards, and do nothing without their explicit choice |
 | NVIDIA's own driver often offers P2P on these cards already (data-centre cards only) | maybe nothing to install | run `which-setup.py --test` first; if every pair passes, there is nothing to do; otherwise ask the owner before the procedure |
+| One NVIDIA card and an AMD card (or an Intel card) | not this repository | stop here. CUDA P2P needs two NVIDIA cards. Tell the owner, and with their yes clone https://github.com/Cinderella-Man/vramshare and follow its `SETUP-WITH-AI.md` instead of this file: VRAMShare shares VRAM between an NVIDIA card and an AMD or Intel card |
 | One GPU | nothing to share | stop |
 | `Linux only: ...` (Windows, macOS, or Linux under Windows: WSL2) | nothing can be installed here | stop. Tell the owner, in `which-setup.py`'s words, that it needs Linux: Ubuntu 26.04 beside Windows (dual boot), then start again there |
 
