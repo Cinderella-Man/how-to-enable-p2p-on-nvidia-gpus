@@ -9,6 +9,12 @@
 
 ## 2026-12-19
 
+- A daily [check](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/actions/workflows/check.yml) ([.github/workflows/check.yml](.github/workflows/check.yml), [tools/ci](tools/ci)), with no
+  GPU: `which-setup.py` on 14 made-up machines with what each must and must not be told (the RTX 5060 Ti + RTX 4060 Ti
+  above among them: the old script fails six of the cases); every link into this repository and into VRAMShare;
+  the driver version and the pins named in the README, SETUP-WITH-AI.md, `which-setup.py`, index.html and the
+  results and security-review pages against [the procedure](docs/procedure.md), and the geforce-bar1-resize pin
+  against VRAMShare's.
 - [`tools/which-setup.py`](tools/which-setup.py) no longer calls CUDA P2P impossible for two generations of
   Turing or newer cards. A reader's RTX 5060 Ti + RTX 4060 Ti, on aikitoria's patched driver with its `libcuda`
   patch, had CUDA P2P working, and the script said so in one line and called it impossible in the next. Where CUDA

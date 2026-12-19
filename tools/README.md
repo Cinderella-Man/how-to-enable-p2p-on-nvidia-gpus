@@ -9,6 +9,12 @@
 - [`which-setup.py`](which-setup.py): which setup fits the cards in this machine. It asks the questions of the
   README's picture as one command, and with `--test` checks a copy between each pair byte for byte (copies only: not
   the reads and writes programs on the cards make, for which `p2p_patterns` has `r01` and `r10`).
+- [`ci/`](ci): the checks that run on every change and every day, with no GPU:
+  [![check](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/actions/workflows/check.yml/badge.svg)](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/actions/workflows/check.yml). `test_which_setup.py` runs `which-setup.py` on made-up machines (two
+  generations with and without a patched `libcuda`, Intel desktop CPUs, a PCIe switch, a pair losing data in
+  `--test`, ...) and checks what each is told; `check-links.py` checks every link into this repository and into
+  VRAMShare; `check-versions.py` checks that the driver version and the pins named anywhere a reader acts on match
+  [the procedure](../docs/procedure.md).
 
 **Check that P2P works, and how fast**
 
