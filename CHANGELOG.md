@@ -7,6 +7,14 @@
   what ran at it: [results](docs/results/README.md#status-of-each-step) and the
   [security review](docs/security-review.md).
 
+## 2026-12-19
+
+- [`tools/which-setup.py`](tools/which-setup.py) no longer calls CUDA P2P impossible for two generations of
+  Turing or newer cards. A reader's RTX 5060 Ti + RTX 4060 Ti, on aikitoria's patched driver with its `libcuda`
+  patch, had CUDA P2P working, and the script said so in one line and called it impossible in the next. Where CUDA
+  offers P2P between two generations it now answers CUDA P2P (a patched `libcuda` is in place); where it does not,
+  it names aikitoria's patched driver for RTX 30, 40 and 50 cards beside VRAMShare.
+
 ## 2026-12-18
 
 - [Six RTX 2080 Ti 22 GB behind a PEX88064 switch on a Huananzhi X99-F8](reports/xeon-e5-2695v4_huananzhi-x99-f8_6x-rtx2080ti-22gb-pex88064.md), a reader's report and the
