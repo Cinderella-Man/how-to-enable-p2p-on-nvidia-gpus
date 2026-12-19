@@ -30,9 +30,21 @@ jobs:
         with:
           fetch-depth: 0   # the release tags, for check-versions.py
           persist-credentials: false
+      # a pull request whose branch also exists in VRAMShare is checked against that branch: a change that lands in
+      # both (the geforce-bar1-resize pin, a page the other links to) passes as a pair; otherwise its default branch
+      - name: VRAMShare at this pull request's branch, if it has one
+        id: twin
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ -n "$HEAD_REF" ] && git ls-remote --exit-code --heads https://github.com/Cinderella-Man/vramshare \
+              "refs/heads/$HEAD_REF" > /dev/null; then
+            echo "ref=$HEAD_REF" >> "$GITHUB_OUTPUT"; echo "VRAMShare: branch $HEAD_REF"
+          fi
       - uses: actions/checkout@v7
         with:
           repository: Cinderella-Man/vramshare
+          ref: ${{ steps.twin.outputs.ref }}
           path: .vramshare
           persist-credentials: false
       - name: which-setup.py compiles
@@ -46,4 +58,5 @@ jobs:
       - name: versions against the procedure
         env:
           VRAMSHARE: .vramshare
+          RELEASE_PENDING: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && '1' || '' }}
         run: python3 -I tools/ci/check-versions.py
