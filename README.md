@@ -161,7 +161,8 @@ through system RAM ([troubleshooting](docs/troubleshooting.md#nccl-goes-via-shm-
 **Does your machine lose data between its cards?** Workstation and Tesla cards have P2P with NVIDIA's stock driver,
 and NCCL uses it wherever the driver offers it, so this matters without any patch too. One command checks every pair
 the driver offers P2P for, on any driver: `python3 which-setup.py --test` copies 64 MiB each way and compares every
-byte. A pair that loses data gets a `WRONG` line and what to do. It checks copies. It does not check the reads and
+byte. A pair that loses data gets a `WRONG` line and what to do (a pair with no CUDA P2P that takes VRAMShare is
+checked through VRAMShare when the script runs from a clone of VRAMShare). It checks copies. It does not check the reads and
 writes that programs on the cards make themselves, which is how NCCL moves data: on two boards in
 [the list](docs/compatibility.md#ok-is-not-proof) copies were right while reads were wrong. For those,
 `tools/p2p_patterns` reads in each direction (`r01`, `r10`).
