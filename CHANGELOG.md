@@ -9,6 +9,9 @@
 
 ## 2026-12-19
 
+- **`which-setup.py` sees AMD and Intel cards.** With one NVIDIA card beside an AMD card or an Intel Arc card it said
+  "One GPU: nothing to share". It now lists the other card and names VRAMShare, which shares VRAM between them; a
+  processor's integrated graphics do not count. [SETUP-WITH-AI.md](SETUP-WITH-AI.md) has the row for it.
 - **First release: `v2026.12.19`** ([releases](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/releases)).
   The procedure, SETUP-WITH-AI.md, pascal-and-volta.md and benchmarks.md now clone it (`git clone --branch
   v2026.12.19`), and the README and the procedure fetch `which-setup.py` from it with `curl -f`. Before, they took
