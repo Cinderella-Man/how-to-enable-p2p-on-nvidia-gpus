@@ -9,6 +9,10 @@
 
 ## 2026-12-19
 
+- **`which-setup.py` says when VRAMShare has not run on your cards, and its report lists AMD and Intel cards.** A
+  VRAMShare plan for an RTX 40, H100 or RTX 50 card now says it is not tested (one reader's RTX 4090 + RTX 3060 is
+  the only such pair so far). `--report` puts an AMD or Intel card in the cards row, the title and the file name by its
+  chip, with its model left to fill in.
 - **[SETUP-WITH-AI.md](SETUP-WITH-AI.md)**: the agent removes the temporary sudo rule whenever it ends, not only
   after a finished setup, and the plan it shows names everything steps 3 and 4b change (the old driver's removal, the
   apt holds, geforce-bar1-resize's installer).
