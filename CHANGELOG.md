@@ -7,6 +7,12 @@
   what ran at it: [results](docs/results/README.md#status-of-each-step) and the
   [security review](docs/security-review.md).
 
+## 2026-12-20
+
+- **`which-setup.py --test` checks the pairs that take VRAMShare too**, run from a clone of VRAMShare, where it builds
+  VRAMShare's copy test and has each card write 64 MiB into the other through VRAMShare. Run from this repository, it
+  says where to run it. Pairs with CUDA P2P get the same copy check as before.
+
 ## 2026-12-19
 
 - **`which-setup.py` says when VRAMShare has not run on your cards, and its report lists AMD and Intel cards.** A
