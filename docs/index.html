@@ -452,7 +452,7 @@ function promptText(path, c) {
   const name = p.repo === VRAMSHARE ? 'VRAMShare' : 'the P2P guide';
   const lines = [
     `Set up my NVIDIA cards with ${name}.`,
-    `Clone ${p.repo}.git, then read ${AGENT_FILE} from the clone, in full, and follow it.`,
+    `Clone ${p.repo}.git and check out its newest release tag, then read ${AGENT_FILE} from the clone, in full, and follow it.`,
     `My cards: ${cardsText()}. I run ${RUNS.find(([k]) => k === state.run)[1]}.`,
   ];
   if (c && c.options) lines.push(c.prompt[state.pick]);

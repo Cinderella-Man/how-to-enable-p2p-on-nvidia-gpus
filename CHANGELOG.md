@@ -9,6 +9,12 @@
 
 ## 2026-12-19
 
+- **First release: `v2026.12.19`** ([releases](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/releases)).
+  The procedure, SETUP-WITH-AI.md, pascal-and-volta.md and benchmarks.md now clone it (`git clone --branch
+  v2026.12.19`), and the README and the procedure fetch `which-setup.py` from it with `curl -f`. Before, they took
+  `main`, and without `-f` an error page was saved as the script. The setup page tells an AI agent to check out the
+  newest release, and the issue form asks which one you followed. The daily check fails when a page clones `main` or
+  names anything but the newest release.
 - A daily [check](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/actions/workflows/check.yml) ([.github/workflows/check.yml](.github/workflows/check.yml), [tools/ci](tools/ci)), with no
   GPU: `which-setup.py` on 14 made-up machines with what each must and must not be told (the RTX 5060 Ti + RTX 4060 Ti
   above among them: the old script fails six of the cases); every link into this repository and into VRAMShare;

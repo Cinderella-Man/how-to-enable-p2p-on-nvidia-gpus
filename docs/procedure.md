@@ -27,7 +27,7 @@ two-generation pages, NVIDIA's own driver for Pascal and Volta cards (GTX 10, Te
 where P2P is not possible. Python 3 is all it needs, and it changes nothing:
 
 ```bash
-curl -sO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/main/tools/which-setup.py && python3 which-setup.py
+curl -fsSO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/v2026.12.19/tools/which-setup.py && python3 which-setup.py
 ```
 
 - **What it prints:** the setup for each pair, then its steps, each marked done or to do. For what is left it prints
@@ -597,8 +597,8 @@ The line in `~/.bashrc` reaches only a terminal you type in. Two kinds of comman
 
 ## 6. Baseline: P2P is off with the stock driver
 
-This step shows where you start: with the stock driver, the cards cannot reach each other. Clone this guide onto the
-machine first. The three small test programs are in `tools/`. The NVIDIA benchmarks are git submodules, fetched only
+This step shows where you start: with the stock driver, the cards cannot reach each other. Clone this guide's newest
+release onto the machine first. The three small test programs are in `tools/`. The NVIDIA benchmarks are git submodules, fetched only
 when you ask for them (see [benchmarks.md](benchmarks.md)):
 
 ```bash
@@ -607,9 +607,11 @@ sudo apt install -y git
 
 ```bash
 cd ~
-git clone https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git
+git clone --branch v2026.12.19 https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git
 cd how-to-enable-p2p-on-nvidia-gpus
 ```
+
+Git's note about a "detached HEAD" is expected: the clone holds the release.
 
 ```bash
 nvcc -O2 -arch=native tools/p2p_access.cu -o tools/p2p_access

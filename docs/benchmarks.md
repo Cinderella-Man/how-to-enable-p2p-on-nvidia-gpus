@@ -217,7 +217,7 @@ git submodule update --init tools/cuda-samples tools/nvbandwidth tools/nccl tool
 | [`tools/nccl-tests`](https://github.com/NVIDIA/nccl-tests) | `v2.21.1` | ~1 MB | `all_reduce_perf` and friends |
 
 Fetch only the ones you need by naming them. Or clone everything at once with
-`git clone --recurse-submodules https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git`.
+`git clone --branch v2026.12.19 --recurse-submodules https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git`.
 
 Everything below is compiled for the installed cards (`-arch=native`, `sm_86` on RTX 30 cards). With driver
 615.71.09 that was required: it supported CUDA 13.4 while the toolkit is 13.5 (see
