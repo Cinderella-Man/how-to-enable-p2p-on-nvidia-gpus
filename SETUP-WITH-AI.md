@@ -89,7 +89,8 @@ in the progress file:
   `sudo lspci -vv`) can go in a script of their own, or the owner pastes you their output.
 - **(b) A temporary rule that lets their user run sudo without a password.** Faster, but say it plainly: until it is
   removed, you can run anything as root without being asked for a password; only your tool's own approval prompts
-  remain. The owner creates it, and you remove it at the end (section 5):
+  remain. The owner creates it, and you remove it whenever you end: at the finish (section 5) and whenever you stop
+  (section 6):
 
   ```bash
   echo "$USER ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/90-p2p-setup && sudo chmod 440 /etc/sudoers.d/90-p2p-setup
@@ -162,8 +163,11 @@ few plain words beside it):
 - **What they get:** from the README's table "What you get", the row closest to their cards and slots. Say what does
   not get faster (layer split in llama.cpp, a card in a slow slot).
 - **What it changes on the machine:** the driver (Ubuntu's 620, then a patched build of its kernel modules, from the
-  fork the procedure pins to one commit), a kernel option, udev and `nvidia-persistenced` settings during the swap,
-  and the files the install for every boot writes (its `--dry-run` lists them).
+  fork the procedure pins to one commit; step 3 removes a driver of another branch and Ubuntu's prebuilt modules of
+  other versions, releases their apt holds, and holds 620's packages, so updates no longer move it), a kernel option,
+  on a card whose memory window is too small geforce-bar1-resize, which installs as root and runs at every boot (step
+  4b), udev and `nvidia-persistenced` settings during the swap, and the files the install for every boot writes (its
+  `--dry-run` lists them).
 - **What it costs:** how many reboots (procedure: steps 2, 3, 4, 4b and 16; fewer if `which-setup.py` marks steps
   done), the BIOS settings they must make by hand (step 1), that step 12 stops the desktop until the next reboot, and
   about how long it takes (an evening for a fresh machine; on an installed machine an agent needed about an hour, the
@@ -311,5 +315,6 @@ print them. Your report:
 
 Write the same into the progress file, so another session can pick it up.
 
-If the owner chose the temporary sudo rule (section 1, b), it is still in place when you stop here. Say so in the
-report. Remove it as in section 5, item 3, unless the owner wants to go on right away.
+If the owner chose the temporary sudo rule (section 1, b), it is still in place whenever you end here: after a failed
+check, when the owner says no to the plan or to a step, or when they ask you to end. Say so in the report, and remove
+it as in section 5, item 3, unless the owner wants to go on right away.

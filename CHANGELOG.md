@@ -9,6 +9,9 @@
 
 ## 2026-12-19
 
+- **[SETUP-WITH-AI.md](SETUP-WITH-AI.md)**: the agent removes the temporary sudo rule whenever it ends, not only
+  after a finished setup, and the plan it shows names everything steps 3 and 4b change (the old driver's removal, the
+  apt holds, geforce-bar1-resize's installer).
 - **`which-setup.py` sees AMD and Intel cards.** With one NVIDIA card beside an AMD card or an Intel Arc card it said
   "One GPU: nothing to share". It now lists the other card and names VRAMShare, which shares VRAM between them; a
   processor's integrated graphics do not count. [SETUP-WITH-AI.md](SETUP-WITH-AI.md) has the row for it.
