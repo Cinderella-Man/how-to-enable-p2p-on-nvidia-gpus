@@ -9,6 +9,19 @@
 
 ## 2026-12-20
 
+- **VRAMShare's NCCL fork lets go after a process dies** (release `v2.32.7-vramshare.8`). Its one-shot all-reduces
+  over P2P waited for a dead process's data with no way out, so `ncclCommAbort` in the others never returned, and after
+  `ncclCommShrink` with `NCCL_SHRINK_ABORT` the waiting call never finished. On two RTX 3090s the abort now returns in
+  0.5-0.7 s where release `.7` still waited after 30 s
+  ([troubleshooting](docs/troubleshooting.md#nccl-fork-the-other-processes-hang-after-one-died)).
+
+- **`NCCL_VRAMSHARE=0`: NVIDIA's NCCL from the fork's library** (release `.8`), to rule the fork out when something
+  goes wrong; `NCCL_ALGO` and `NCCL_PROTO` turn its one-shots off too ([the procedure](docs/procedure.md#rtx-30-cards-an-nccl-that-is-faster-over-p2p)).
+
+- **A CUDA graph of hundreds of NCCL calls in one process that drives several cards** never finishes when one thread
+  launches the cards' graphs one after the other, with NVIDIA's NCCL as with the fork: launch each from its own thread
+  ([troubleshooting](docs/troubleshooting.md#one-process-several-cards-a-cuda-graph-of-hundreds-of-nccl-calls-never-finishes)).
+
 - **`which-setup.py --test` checks the pairs that take VRAMShare too**, run from a clone of VRAMShare, where it builds
   VRAMShare's copy test and has each card write 64 MiB into the other through VRAMShare. Run from this repository, it
   says where to run it. Pairs with CUDA P2P get the same copy check as before.

@@ -131,6 +131,10 @@ problems were found, so use the index or the search to reach yours.
   NCCL started.
 - [llama.cpp (or another NCCL program) stops at its first exchange, both cards at 100 % with little power drawn, after
   setting `NCCL_P2P_USE_CUDA_MEMCPY=1`](#nccl-hangs-at-the-first-exchange-with-nccl_p2p_use_cuda_memcpy1)
+- [With VRAMShare's NCCL fork, a process of a job died and `ncclCommAbort` or a shrink in the others never
+  finishes](#nccl-fork-the-other-processes-hang-after-one-died)
+- [One process drives several cards: a CUDA graph of a few hundred NCCL calls never finishes, `cudaGraphLaunch` does
+  not return](#one-process-several-cards-a-cuda-graph-of-hundreds-of-nccl-calls-never-finishes)
 - [On a Tesla M40 (Maxwell), PyTorch or another NCCL program stops at the start with `Cuda failure 'operation not
   supported'` (`init.cc:519`), or at the first exchange with `Cuda failure 'named symbol not
   found'`](#a-maxwell-card-tesla-m40-nccl-stops-at-the-start)
@@ -1489,6 +1493,56 @@ GB/s.
 **Where it was found:** on the three RTX 3090s on an AMD X570 board ([three-cards.md](three-cards.md#nccl-and-cards-that-were-idle-at-the-start-2026-12-01)),
 2026-12-01, while comparing NCCL builds. The source line: `src/graph/xml.cc` takes a card's link speed from NVML's
 current PCIe generation, and the slot's maximum only for devices NVML does not know.
+
+<a id="nccl-fork-the-other-processes-hang-after-one-died"></a>
+## NCCL fork: the other processes hang after one died
+
+**You see:** you run VRAMShare's NCCL fork over P2P ([the faster NCCL for RTX 30
+cards](procedure.md#rtx-30-cards-an-nccl-that-is-faster-over-p2p)), and one process of a job died (killed, out of memory, a
+crash) during an all-reduce. In the others `ncclCommAbort` never returns, so they cannot end. Or the others drop the
+dead process and carry on: after `ncclCommShrink(..., NCCL_SHRINK_ABORT)` the call that was waiting never finishes.
+
+**What it means:** the fork's own small-call kernels (the one-shot all-reduces it runs over P2P between two RTX 30
+cards, and its INT8 all-reduce if you turned that on) waited for the dead process's data with no way out, and NCCL
+waits for its kernels before it lets go of a communicator. NVIDIA's NCCL does not do this.
+
+**What to do:** use the fork's release `v2.32.7-vramshare.8` or newer. Its kernels check NCCL's abort flag as
+NVIDIA's own kernels do. With an older release, `NCCL_VRAMSHARE_ONESHOT=0` turns those kernels off.
+
+**How it was found:** a code review, then on two RTX 3090s over P2P, 2026-12-19 and 2026-12-20: one process killed
+itself before its 50th all-reduce; the other called `ncclCommAbort` 3 s later. With release `.7` the abort still
+waited after 30 s at 16 KiB and 512 KiB (the one-shots) and with the INT8 all-reduce; at 8 MiB (NCCL's own ring) it
+returned in 0.5 s. With the fix it returned in 0.5-0.7 s in every case. A second review found that
+`ncclCommShrink` with `NCCL_SHRINK_ABORT` stopped waiting before the fork's kernels had noticed: the waiting call never
+finished at 16 KiB, 512 KiB and with INT8. With that fixed too, it finished at once after the shrink, and the shrunk
+communicator summed right.
+
+<a id="one-process-several-cards-a-cuda-graph-of-hundreds-of-nccl-calls-never-finishes"></a>
+## One process, several cards: a CUDA graph of hundreds of NCCL calls never finishes
+
+**You see:** a program that drives several cards from one process (`ncclCommInitAll`, or one rank per card in
+threads) records many NCCL calls into one CUDA graph per card. With a few calls it works; with several hundred the
+first `cudaGraphLaunch` never returns.
+
+**What it means:** the program launches the first card's graph and only then the second's. A graph of hundreds of
+calls fills the first card's queue while its calls wait for the second card, so the launch waits for room that never
+comes, and the second card's graph is never launched.
+
+**What to do:** launch each card's graph from its own thread, or run one process per card, as PyTorch and vLLM do:
+
+```cpp
+std::vector<std::thread> t;
+for (int i = 0; i < nCards; i++)
+  t.emplace_back([&, i] { cudaSetDevice(i); cudaGraphLaunch(graph[i], stream[i]); });
+for (auto& x : t) x.join();
+```
+
+Expected: the graphs finish.
+
+**Cause:** NVIDIA's NCCL does the same, over P2P and through system RAM. On two RTX 3090s, 2026-12-19, with
+all-reduces of 64 KiB and the graphs launched from one thread, NVIDIA's NCCL 2.32.6 blocked at 2,000 calls in a graph
+and VRAMShare's NCCL fork from 512 to 2,000. When the second graph was launched from another thread, every call
+finished with every result right; launched from one thread per card, 2,000 calls never blocked.
 
 <a id="geforce-bar1-resize-refuses-every-card-behind-a-switch-is-the-boot-vga-device"></a>
 ## geforce-bar1-resize refuses every card behind a switch: `is the boot VGA device`

@@ -1294,6 +1294,11 @@ Expected, with `NCCL_DEBUG=INFO`: `NCCL version 2.32.7`, the connections `via P2
 with `VRAMShare fork:`. On two RTX 3090s two of them say `one-shot all-reduce for 2 ranks over CUDA P2P from 8 to
 196608 bytes, LL128 lines` and `one-shot all-reduce over CUDA P2P from 12288 to 1048576 bytes`. If `sha256sum` does not print `OK`, download again. To go back, unset `LD_PRELOAD` and `VLLM_NCCL_SO_PATH`.
 
+If a wrong result or a hang appears with the fork, run once with `NCCL_VRAMSHARE=0` (fork releases after `.7`), the
+same in every process: it gives every fork setting NVIDIA's value, from the same library. If the
+problem goes away, the fork's change is the cause. `NCCL_ALGO` or `NCCL_PROTO`, the usual way to rule out a path, also
+turn the fork's one-shots off in those releases (`NCCL_VRAMSHARE_ONESHOT=1` keeps them).
+
 ### llama.cpp: build it with NCCL
 
 For one model split across several cards (llama.cpp's
