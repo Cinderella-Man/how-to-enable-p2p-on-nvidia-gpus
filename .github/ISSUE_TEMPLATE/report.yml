@@ -11,7 +11,7 @@ body:
         Most of it comes from one command (it changes nothing, installs nothing):
 
         ```
-        curl -fsSO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/v2026.12.19/tools/which-setup.py
+        curl -fsSO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/v2026.12.20/tools/which-setup.py
         python3 which-setup.py --test --report
         ```
   - type: textarea
@@ -69,7 +69,7 @@ body:
     attributes:
       label: Driver, kernel, IOMMU
       description: The guide's release you followed (`git -C ~/how-to-enable-p2p-on-nvidia-gpus describe --tags`); the driver version; NVIDIA's own or this guide's patched build; trial load or boot install. The kernel, and iommu=pt or not.
-      placeholder: guide v2026.12.19; this guide's patched 620.73.04, trial load; Ubuntu 26.04, kernel 7.0.0-48; iommu=pt
+      placeholder: guide v2026.12.20; this guide's patched 620.73.04, trial load; Ubuntu 26.04, kernel 7.0.0-48; iommu=pt
     validations:
       required: true
   - type: dropdown

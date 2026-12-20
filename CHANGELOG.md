@@ -9,6 +9,10 @@
 
 ## 2026-12-20
 
+- **Release `v2026.12.20`**: everything below, and the 2026-12-19 changes listed above the first release. The pages
+  clone `v2026.12.20`; the driver build is the same as in `v2026.12.19`, so a machine set up from it needs nothing,
+  and with VRAMShare's NCCL fork the download is its release `.8`.
+
 - **VRAMShare's NCCL fork lets go after a process dies** (release `v2.32.7-vramshare.8`). Its one-shot all-reduces
   over P2P waited for a dead process's data with no way out, so `ncclCommAbort` in the others never returned, and after
   `ncclCommShrink` with `NCCL_SHRINK_ABORT` the waiting call never finished. On two RTX 3090s the abort now returns in
