@@ -1279,8 +1279,8 @@ with glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+) and the Vulkan loader (`sud
 guide, it is experimental.
 
 ```bash
-R=https://github.com/Cinderella-Man/nccl-vramshare/releases/download/v2.32.7-vramshare.7
-A=nccl-vramshare-2.32.7-78f9a01-cuda13.5-x86_64    # the CUDA 13 build: driver 580 or newer
+R=https://github.com/Cinderella-Man/nccl-vramshare/releases/download/v2.32.7-vramshare.8
+A=nccl-vramshare-2.32.7-41ee28f-cuda13.5-x86_64    # the CUDA 13 build: driver 580 or newer
 wget $R/$A.tar.xz $R/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 tar xf $A.tar.xz
