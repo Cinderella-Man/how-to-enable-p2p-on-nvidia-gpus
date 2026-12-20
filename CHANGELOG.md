@@ -9,6 +9,9 @@
 
 ## 2026-12-20
 
+- **Release `v2026.12.20.2`**: the entry below, on the pages only. The pages clone `v2026.12.20.2`; the driver
+  build is the same as in `v2026.12.19` and `v2026.12.20`, so a machine set up from either needs nothing, and with
+  VRAMShare's NCCL fork the download is still its release `.8`.
 - **The pages name the cards that go to VRAMShare**: the procedure (a GTX 10 card or a Tesla V100 beside a card of
   another generation, two cards on an Intel Core CPU), intel.md (VRAMShare's cases, the Intel Core one among them), the
   setup page's two-generation card and tools/README.md (`p2p_iomem.cu` is route 2 of mixed-generations.md).

@@ -163,7 +163,7 @@ for Pascal (`sm_60` for P100), `sm_70` for Volta, or `-arch=native`. Get this re
 the commands use, if you have not yet:
 
 ```bash
-git clone --branch v2026.12.20 https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git ~/how-to-enable-p2p-on-nvidia-gpus
+git clone --branch v2026.12.20.2 https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git ~/how-to-enable-p2p-on-nvidia-gpus
 ```
 
 Git's note about a "detached HEAD" is expected: the clone holds the release.
