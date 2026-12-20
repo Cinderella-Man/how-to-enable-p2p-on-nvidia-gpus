@@ -103,9 +103,10 @@ goes through system RAM as with NVIDIA's own driver. To go back to Ubuntu's driv
 
 ### VRAMShare: the cards write into each other's memory
 
-[VRAMShare](https://github.com/Cinderella-Man/vramshare), the companion project, shares video memory between cards that
-CUDA cannot connect. It needs only the writes, so it works on these CPUs. CUDA programs use it through its NCCL fork, a
-drop-in `libnccl.so.2`: llama.cpp's tensor split, PyTorch and vLLM.
+[VRAMShare](https://github.com/Cinderella-Man/vramshare), the companion project, shares video memory between NVIDIA,
+AMD and Intel cards: cards of different generations, an NVIDIA card with an AMD Radeon or an Intel Arc, and any two
+cards on an Intel Core CPU. It needs only the writes, so it works on these CPUs. CUDA programs use it through its NCCL
+fork, a drop-in `libnccl.so.2`: llama.cpp's tensor split, PyTorch and vLLM.
 
 Measured on the reader's Core i9-10900KF with an RTX 3060 12 GB and an RTX 3090 24 GB, each in a CPU slot at PCIe 3.0
 x8, against NVIDIA's own NCCL, which goes through system RAM there:
