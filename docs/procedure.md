@@ -10,8 +10,8 @@
   With RTX 20 or GTX 16 cards (the Turing [generation](glossary.md#card-generations)), with one of those beside an
   RTX 30 card (two generations), or with three or more cards, follow the same steps and open the boxes marked for
   them. With GTX 10 cards (Pascal) or Tesla V100s (Volta), go to [pascal-and-volta.md](pascal-and-volta.md) instead.
-  With a pair CUDA cannot connect, see
-  [When P2P is not possible: VRAMShare](../README.md#when-p2p-is-not-possible-vramshare).
+  With a GTX 10 card or a Tesla V100 beside a card of another generation, or two cards on an Intel Core CPU
+  ([intel.md](intel.md)), see [When P2P is not possible: VRAMShare](../README.md#when-p2p-is-not-possible-vramshare).
 - **What you need first:** a board that carries the traffic between the two slots, the BIOS settings of step 1,
   Ubuntu 26.04, and a second machine to work from over SSH. The full list: [What you need](#what-you-need).
 - **What it costs:** several reboots (steps 2, 3, 4, 4b and 16), and step 12 stops the desktop. Step 13 is a

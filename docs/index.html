@@ -199,7 +199,7 @@ const PATHS = {
     head: 'On 16 GB cards it can report P2P while copies lose their data. Your AI checks before anything else.', cost: CHECK_COST, costList: [],
     tested: 'A reader\'s two RTX 5090s: work on NVIDIA\'s own driver, data checked; vLLM 21-24 % more tokens/s for many users at once. A reader\'s RTX 5070 Ti + RTX 5060 Ti 16 GB: works on NVIDIA\'s own driver with three settings, data checked. Another reader\'s RTX 5080 + RTX 5060 Ti 16 GB: offered, data not checked yet.', page: ['compatibility', doc('compatibility.md') + '#which-path-in-detail'] },
   vramshare: { v: ['No P2P: VRAMShare instead', 'v-no'], repo: VRAMSHARE,
-    what: 'CUDA will not pair these generations. VRAMShare, this guide\'s companion project, shares the cards\' memory instead.',
+    what: 'These generations have no CUDA P2P with each other. VRAMShare, this guide\'s companion project, shares the cards\' memory instead.',
     head: 'llama.cpp on a Tesla V100 + RTX 3090: prompts 647 → 980 tokens/s with NCCL and the guide\'s llama.cpp.',
     cost: VRAMSHARE_COST, costList: VRAMSHARE_LIST,
     gainHtml: '<p>647 tokens/s as a plain build, 720 built with NCCL, about 980 with the guide\'s llama.cpp; VRAMShare\'s NCCL adds about 5 % on top.</p>',

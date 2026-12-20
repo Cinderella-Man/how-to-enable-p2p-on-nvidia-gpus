@@ -26,7 +26,9 @@ Seven small CUDA programs:
 - [`p2p_patterns.cu`](p2p_patterns.cu): peer access patterns with the data checked, which find traffic a pair cannot
   carry. Its read modes compare every word read. Its copy modes send the same data for the whole run and compare once
   at the end, so they catch copies that never arrive, not one lost in between.
-- [`p2p_iomem.cu`](p2p_iomem.cu): P2P through I/O memory, for pairs CUDA will not pair.
+- [`p2p_iomem.cu`](p2p_iomem.cu): P2P without CUDA's peer access, through the other card's BAR1 registered as I/O
+  memory: route 2 of [mixed-generations.md](../docs/mixed-generations.md#route-2-io-memory-without-cuda-peer-access)
+  (Turing + Ampere, for example).
 - [`staged_baseline.cu`](staged_baseline.cu): a copy through system memory, the baseline.
 - [`p2p_peermap.cu`](p2p_peermap.cu): how much each card can allocate with every other card mapping it.
 
