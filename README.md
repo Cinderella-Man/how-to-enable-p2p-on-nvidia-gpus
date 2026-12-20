@@ -109,7 +109,7 @@ behind the switches of a mining board get nothing through. Check yours before yo
 and lists the steps left. It changes nothing:
 
 ```bash
-curl -fsSO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/v2026.12.20/tools/which-setup.py && python3 which-setup.py
+curl -fsSO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/v2026.12.20.2/tools/which-setup.py && python3 which-setup.py
 ```
 
 ### Which setup, as a picture

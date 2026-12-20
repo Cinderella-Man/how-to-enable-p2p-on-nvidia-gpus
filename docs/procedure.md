@@ -27,7 +27,7 @@ two-generation pages, NVIDIA's own driver for Pascal and Volta cards (GTX 10, Te
 where P2P is not possible. Python 3 is all it needs, and it changes nothing:
 
 ```bash
-curl -fsSO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/v2026.12.20/tools/which-setup.py && python3 which-setup.py
+curl -fsSO https://raw.githubusercontent.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/v2026.12.20.2/tools/which-setup.py && python3 which-setup.py
 ```
 
 - **What it prints:** the setup for each pair, then its steps, each marked done or to do. For what is left it prints
@@ -607,7 +607,7 @@ sudo apt install -y git
 
 ```bash
 cd ~
-git clone --branch v2026.12.20 https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git
+git clone --branch v2026.12.20.2 https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git
 cd how-to-enable-p2p-on-nvidia-gpus
 ```
 
