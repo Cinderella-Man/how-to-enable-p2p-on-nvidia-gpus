@@ -109,7 +109,7 @@ Get this repository at its newest release, if you do not have it yet, and ask th
 changes nothing:
 
 ```bash
-git clone --branch v2026.12.19 https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git ~/how-to-enable-p2p-on-nvidia-gpus
+git clone --branch v2026.12.20 https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus.git ~/how-to-enable-p2p-on-nvidia-gpus
 ```
 
 A clone that is there already goes to the newest release first (after `git status` shows no local changes):
