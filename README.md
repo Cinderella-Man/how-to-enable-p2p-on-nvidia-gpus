@@ -85,7 +85,7 @@ faster. Every number: [docs/results](docs/results/README.md) and [docs/benchmark
 | Your cards | P2P | Follow |
 |---|---|---|
 | RTX 3080, 3080 Ti, 3090, 3090 Ti | **verified** (RTX 3080 and RTX 3090 here; RTX 3080 Ti and RTX 3090 Ti in outside reports) | [the procedure](docs/procedure.md) |
-| RTX 20 series, GTX 16 series | **works**, experimental; run with driver 615.71.09, not yet with 620.73.04 | [the procedure](docs/procedure.md), with its boxes marked *Turing* |
+| RTX 20 series, GTX 16 series | **works**, experimental; I ran it with driver 615.71.09, not yet with 620.73.04. With 620.73.04 one reader's six RTX 2080 Ti got P2P on all pairs, and a card [locked](docs/troubleshooting.md#a-card-locks-under-long-p2p-transfers-tlb-invalidation-failed-then-gpu-is-probably-locked) at large llama.cpp batches | [the procedure](docs/procedure.md), with its boxes marked *Turing* |
 | An RTX 20 or GTX 16 card with an RTX 30 card | **works**, experimental; run with driver 615.71.09, not yet with 620.73.04 | [the procedure](docs/procedure.md), with its boxes marked *Two generations* |
 | Three or more of the cards above | **works** | [the procedure](docs/procedure.md); what differs: [three cards](docs/three-cards.md) |
 | GTX 10 series, P106 and P104 mining cards, Tesla V100, Tesla P40 | **verified** on two P106-090s and on two Tesla V100s, on NVIDIA's own driver 580, with no patch; Tesla P40s in an outside report; other models not run | [pascal-and-volta.md](docs/pascal-and-volta.md) |
@@ -207,8 +207,9 @@ compares with P2P: [results](docs/results/README.md#vramshares-nccl-fork-against
 - **With driver 620.73.04, which the procedure installs now:** three RTX 3090s ran the build, the trial load, the
   integrity test on all three pairs, the boot install and a reboot. The whole procedure from a fresh install has not
   been repeated with 620.73.04.
-- **Experimental:** Turing cards, and pairs of two generations. Both ran with 615.71.09 and have not run with
-  620.73.04 yet.
+- **Experimental:** Turing cards, and pairs of two generations. I ran both with 615.71.09 and neither with
+  620.73.04 yet. One reader ran six RTX 2080 Ti with 620.73.04: P2P on all pairs, and a card locked at large
+  llama.cpp batches ([the report](reports/xeon-e5-2695v4_huananzhi-x99-f8_6x-rtx2080ti-22gb-pex88064.md)).
 - **Every setup and outside report**, with its result: [compatibility.md](docs/compatibility.md#status).
 
 ## More documentation

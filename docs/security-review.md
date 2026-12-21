@@ -110,9 +110,9 @@ newer commit of the fork. The table says what was new each time:
 
 ### The fork's own eighteen commits, one by one
 
-Eighteen of the 41 commits are the fork's own: `9504c3e`, `e5ad35d`, `21f0c27`, `25c929e`, `4c5a97a`, `b70b69c`,
-`acd74cf`, `d8f11e2`, `9f80306`, `44562b5`, `e067c4a`, `4361112`, `2d2f6c6`, `1d38c89`, `6a79a2a`, `85929ec`,
-`2d07df9`, `13533a2`. Why each exists is in
+Eighteen of the 41 commits are the fork's own, seventeen by the fork owner and the first by Ubsefor: `9504c3e`,
+`e5ad35d`, `21f0c27`, `25c929e`, `4c5a97a`, `b70b69c`, `acd74cf`, `d8f11e2`, `9f80306`, `44562b5`, `e067c4a`,
+`4361112`, `2d2f6c6`, `1d38c89`, `6a79a2a`, `85929ec`, `2d07df9`, `13533a2`. Why each exists is in
 [how-it-works.md](how-it-works.md#what-the-fork-changes-compared-to-upstream). What each touches:
 
 - `9504c3e`, `e5ad35d`, `21f0c27` and `25c929e`, in that order, are a 4-line `#if` change, a 14-line `awk` change, a

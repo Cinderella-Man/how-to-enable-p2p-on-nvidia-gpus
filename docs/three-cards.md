@@ -369,7 +369,8 @@ Every boot: the windows resized before the driver, the driver loaded once, 0 Xid
 On 2026-12-11 the machine moved to driver 620.73.04 by
 [procedure step 17](procedure.md#from-61571-09-to-62073-04): the build at `cfcccdc` with VRAMShare's change, the
 trial load, the integrity test `ALL PASS` on all three pairs, the boot install and a reboot. The llama.cpp and NCCL
-numbers on this page were measured with 615.71.09.
+numbers on this page were measured with 615.71.09, except the comparison dated 2026-12-15 near the top (VRAMShare's
+NCCL fork from release `.7` on), which ran with 620.73.04.
 
 ### NCCL and cards that were idle at the start (2026-12-01)
 

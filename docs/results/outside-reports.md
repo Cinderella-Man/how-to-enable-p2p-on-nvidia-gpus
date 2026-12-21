@@ -5,7 +5,7 @@
   what failed, and each number they measured. All of them are about
   [P2P](../glossary.md#p2p-peer-to-peer-peer-access): the cards send data straight to each other instead of through
   [system RAM](../glossary.md#system-ram).
-- **In short:** fourteen machines with a full report so far, each now a file in [reports/](../../reports/README.md),
+- **In short:** sixteen full reports from fifteen machines so far, each now a file in [reports/](../../reports/README.md),
   which also has the shorter reports and those sent to the patch's original repository; they have a row in
   [compatibility.md](../compatibility.md#readers-machines-outside-reports) and in
   [boards.md](../boards.md#what-is-known-board-by-board). On every one, the copies that were checked arrived byte for

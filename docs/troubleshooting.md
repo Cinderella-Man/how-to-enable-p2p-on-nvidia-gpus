@@ -228,7 +228,9 @@ needs `pahole`, which is not installed by default.
 
 **You see:** a [CUDA](glossary.md#cuda-and-vulkan) program, for example `p2pBandwidthLatencyTest`, prints the
 connectivity matrix, then `Cuda failure ...: 'the provided PTX was compiled with an unsupported toolchain.'` Programs
-that only copy memory (no GPU kernels), like this repository's `tools/`, are not affected.
+that only copy memory (no GPU kernels), like this repository's `p2p_access`, `p2p_bandwidth`, `pcie_bandwidth` and
+`staged_baseline`, are not affected. Its `p2p_patterns`, `p2p_iomem` and `p2p_peermap` run GPU kernels and can be
+affected: build them as below.
 
 **What it means:** the program was built with a CUDA toolkit that is newer than the driver supports. It has nothing to
 do with [P2P](glossary.md#p2p-peer-to-peer-peer-access) or the patched modules: the stock driver does the same.
@@ -499,7 +501,7 @@ root file system is mounted, and the patched modules installed there would never
 keeps initramfs-tools, which leaves them out; that is why the original test rig never hit this. To see it:
 
 ```bash
-lsinitramfs /boot/initrd.img-$(uname -r) | grep -E '(^|/)nvidia(-drm|-modeset|-uvm|-peermem)?\.ko'
+sudo lsinitramfs /boot/initrd.img-$(uname -r) | grep -E '(^|/)nvidia(-drm|-modeset|-uvm|-peermem)?\.ko'
 ```
 
 ```bash
