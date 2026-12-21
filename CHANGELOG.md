@@ -7,6 +7,25 @@
   what ran at it: [results](docs/results/README.md#status-of-each-step) and the
   [security review](docs/security-review.md).
 
+## 2026-12-21
+
+- **Turing cards with driver 620.73.04, said where a reader looks first**: the README, the compatibility table and
+  the setup page named only my own runs (615.71.09). They now name the one run there is with 620.73.04, a reader's six
+  RTX 2080 Ti, and its limit: a card locked at large llama.cpp batches.
+- **[SETUP-WITH-AI.md](SETUP-WITH-AI.md) no longer recommends `-ub 2048` for every card**: RTX 30 cards only. RTX 20
+  and GTX 16 cards stay at llama.cpp's default, because of that lock.
+- **Step 16a's look into the initramfs runs with `sudo`**, in the procedure and in troubleshooting. On a fresh Ubuntu
+  26.04 a normal user cannot read the initramfs, so the line printed `none` whatever was in it.
+- **The setup page no longer says nobody checked RTX 3060s**: they work on my test rig and in three readers' reports.
+  The other cards that need the opt-in are still not tested.
+- **compatibility.md points cards that need the opt-in to the procedure's own step**, not to the driver fork's
+  README.
+- **The way up from 615.71.09 names the security reason**: 620.73.04 has NVIDIA's fix for CVE-2026-65152, and NVIDIA
+  lists no fixed 615 version.
+- **Smaller corrections**: the count of readers' reports (sixteen, from fifteen machines), which numbers of
+  three-cards.md ran with 620.73.04, which test programs run GPU kernels, and who wrote the fork's eighteen commits in
+  the security review.
+
 ## 2026-12-20
 
 - **Release `v2026.12.20.2`**: the entry below, on the pages only. The pages clone `v2026.12.20.2`; the driver

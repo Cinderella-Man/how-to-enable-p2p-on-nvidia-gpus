@@ -252,8 +252,11 @@ what to do and "tell me 'done' when it is", wait, then run the step's check your
      plain words (NCCL is NVIDIA's library for moving data between cards). On two cards llama.cpp has an all-reduce of
      its own without NCCL, and NCCL added 4 to 46 % on the pairs measured. The prompt says which llama.cpp the owner
      chose:
-     - **stock llama.cpp with NCCL** (or no choice): step 15 (built with NCCL, `-sm tensor`), plus `-ub 2048`: prompts 8
-       to 11 % faster on three RTX 3090s ([docs/three-cards.md](docs/three-cards.md));
+     - **stock llama.cpp with NCCL** (or no choice): step 15 (built with NCCL, `-sm tensor`). On RTX 30 cards add
+       `-ub 2048`: prompts 8 to 11 % faster on three RTX 3090s ([docs/three-cards.md](docs/three-cards.md)). On RTX 20
+       and GTX 16 cards leave `-ub` at llama.cpp's default: with driver 620.73.04 a reader's RTX 2080 Ti locked at
+       `-ub 1024`, until a reboot, and ran stable at `-ub 768`
+       ([troubleshooting](docs/troubleshooting.md#a-card-locks-under-long-p2p-transfers-tlb-invalidation-failed-then-gpu-is-probably-locked));
      - **my llama.cpp** (llama.cpp-vramshare, a copy of llama.cpp from early December 2026 that is not updated any
        more; say so in the plan): the same build from
        https://github.com/Cinderella-Man/llama.cpp-vramshare, branch `vk-allreduce-shared-vram`, with the settings

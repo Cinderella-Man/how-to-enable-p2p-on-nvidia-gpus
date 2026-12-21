@@ -598,7 +598,7 @@ The line in `~/.bashrc` reaches only a terminal you type in. Two kinds of comman
 ## 6. Baseline: P2P is off with the stock driver
 
 This step shows where you start: with the stock driver, the cards cannot reach each other. Clone this guide's newest
-release onto the machine first. The three small test programs are in `tools/`. The NVIDIA benchmarks are git submodules, fetched only
+release onto the machine first. The small test programs are in `tools/`. The NVIDIA benchmarks are git submodules, fetched only
 when you ask for them (see [benchmarks.md](benchmarks.md)):
 
 ```bash
@@ -1483,7 +1483,7 @@ modules.
 This keeps the stock driver from loading first, out of the initramfs. Check whether the initramfs carries it:
 
 ```bash
-lsinitramfs /boot/initrd.img-$(uname -r) | grep -E '(^|/)nvidia(-drm|-modeset|-uvm|-peermem)?\.ko' || echo none
+sudo lsinitramfs /boot/initrd.img-$(uname -r) | grep -E '(^|/)nvidia(-drm|-modeset|-uvm|-peermem)?\.ko' || echo none
 ```
 
 On a system upgraded from 24.04 (initramfs-tools) this prints `none`: go on to 16b. A **fresh 26.04 install** builds
@@ -1776,7 +1776,11 @@ release means.
 
 This is for a machine that runs this guide's earlier version: the fork's 615.71.09 build (commit `13533a2`) over
 Ubuntu's held 615.71.09 packages. It keeps working as long as those packages stay held, but Ubuntu's archive no longer
-has them, so a reinstall or a new machine gets 620.73.04 anyway. The way up, about half an hour and two reboots:
+has them, so a reinstall or a new machine gets 620.73.04 anyway. Security is a second reason to move: 620.73.04 has
+NVIDIA's fix for CVE-2026-65152, a driver flaw that lets a local user without special rights change memory meant to
+be read-only, and NVIDIA lists no fixed 615 version
+([NVIDIA's bulletin](https://github.com/NVIDIA/product-security/blob/main/2026/5950/5950.md)). The way up, about half
+an hour and two reboots:
 
 1. Move the 615 boot install aside, so that the next boot loads the stock driver:
 
