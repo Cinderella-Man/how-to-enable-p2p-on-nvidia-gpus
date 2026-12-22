@@ -7,6 +7,19 @@
   what ran at it: [results](docs/results/README.md#status-of-each-step) and the
   [security review](docs/security-review.md).
 
+## 2026-12-22
+
+Four readers sent [reports](docs/results/outside-reports.md) from their own machines.
+
+- [Two RTX 3060 12 GB (GA106) on a Huananzhi X79 ZHIZUN](reports/xeon-e5-1680v2_huananzhi-x79-zhizun_2x-rtx3060-ga106.md)
+  copied at 10.29 / 10.28 GB/s. NCCL ran 21 % faster at 1 GiB than on the stock driver.
+- [An RTX 5080 + RTX 5060 Ti 8 GB on an MSI MAG X870 TOMAHAWK WIFI](reports/ryzen7-9800x3d_msi-mag-x870-tomahawk-wifi_rtx5080_rtx5060ti-8gb-chipset.md)
+  copied at 2.46 GB/s into the chipset card and 6.17 GB/s out with the chip shim.
+- [Two RTX 3090s on an ASUS ROG STRIX X570-F GAMING](reports/ryzen9-5950x_asus-rog-strix-x570-f-gaming_2x-rtx3090.md)
+  generated 12-24 % faster per user in vLLM with its own all-reduce.
+- [Four RTX 3080 20 GB on a Huananzhi H12D-8D](reports/epyc-7452_huananzhi-h12d-8d_4x-rtx3080-20gb.md)
+  passed on all six pairs after the engine stopped. With a model loaded the machine reset.
+
 ## 2026-12-21
 
 - **Turing cards with driver 620.73.04, said where a reader looks first**: the README, the compatibility table and

@@ -28,8 +28,10 @@ the other per second.
   both ways at once. Two RTX 3090s on another X99 board got the same
   ([outside report](../reports/xeon-e5-2690v4_huananzhi-x99-f8_2x-rtx3090.md)).
 - **Works with limits: one card in a chipset slot.** The chipset's link caps the speed: about 3 GB/s each way on the
-  test rig's B550. On AMD's AM5 chipset (B650, X670, X870), copies into the chipset card ran at about 2.3 GB/s, a
-  third of the other direction's speed, in two outside reports: with CUDA P2P on an X870 (below), and with
+  test rig's B550. On AMD's AM5 chipset (B650, X670, X870), copies into the chipset card ran at 2.2-2.5 GB/s
+  in three outside reports. Copies the other way were more than twice as fast. Two used CUDA P2P on X870 boards
+  ([two RTX 30 cards](../reports/ryzen7-9800x3d_msi-pro-x870-p-wifi_rtx3090ti_rtx3090-chipset.md)
+  and [two RTX 50 cards](../reports/ryzen7-9800x3d_msi-mag-x870-tomahawk-wifi_rtx5080_rtx5060ti-8gb-chipset.md)). The third used
   [VRAMShare](https://github.com/Cinderella-Man/vramshare/blob/main/reports/ryzen5-7600_msi-b650-gaming-plus-wifi_rtx4090_rtx3060-chipset.md)
   on a B650, where the route through system RAM was faster. Some traffic patterns break, and how depends on the chipset. On the B550, heavy reads in both
   directions at once reset the machine. On an Intel B460 (outside report), reads do not work at all.
@@ -160,6 +162,10 @@ prints for a path: [the route](#the-route).
 | ASUS PRIME B650-PLUS, Ryzen 5 9600. Outside report, not verified here ([the report](../reports/ryzen5-9600_asus-prime-b650-plus_3x-rtx3060-ga106-pex8749_rtx3060-ga104-pex8749.md)) | **works** | four cards behind a PEX8749 PCIe 3.0 **switch** card (x8 to each card) in the CPU's x16 slot; `iommu=pt` | 4x RTX 3060 12 GB, three GA106 + one GA104 (patched driver 615.71.09, opt-in) | integrity test passed on the three GA106 pairs, 6.59 GB/s each way and 12.4 both ways; the GA104 pairs got no CUDA peer access (two different chips; the shim not tried) |
 | MSI B550-A PRO, Ryzen 5 3600. Outside report, not verified here ([the report](../reports/ryzen5-3600_msi-b550-a-pro_rtx3060-ga104_rtx3060-ga104-chipset.md)) | **works** | card A in a **chipset slot** (PCIe 3.0 x4), card B in the CPU slot (PCIe 4.0 x16); `iommu=pt` | 2x RTX 3060 12 GB, GA104 (patched driver 620.73.04, opt-in) | integrity test passed; 3.28 / 2.70 GB/s one way, 5.21 both ways; HyperQwen tensor parallel +20 % with 96 clients |
 | Gigabyte X570 UD, Ryzen 5 3600. Outside report, not verified here ([the report](../reports/ryzen5-3600_gigabyte-x570-ud_rtx3060-ga104_rtx3060-ga106-chipset_rtx3060-ga104-chipset.md)) | **works, two cards behind the chipset included** | GPU 0 and GPU 1 in **chipset slots** (PCIe 4.0 x4 each), GPU 2 in the CPU slot (PCIe 4.0 x16); `iommu=pt` | 3x RTX 3060 12 GB, one GA106 + two GA104 (patched driver 620.73.04, opt-in, the chip shim) | integrity test passed on all three pairs; 6.45 GB/s one way between the two chipset cards and 6.45 in all both ways, 6.59 / 12.73 with the CPU-slot card; NCCL all-reduce 22 % faster at 16 MiB with the shim and `NCCL_P2P_LEVEL=PHB`; two GA104s in the same chipset slots passed too, without the shim |
+| Huananzhi X79 ZHIZUN, Xeon E5-1680 v2. [Outside report](../reports/xeon-e5-1680v2_huananzhi-x79-zhizun_2x-rtx3060-ga106.md) | **works** | both on CPU lanes, PCIe 3.0 x16 | 2x RTX 3060 12 GB (GA106) | 10.29 / 10.28 GB/s, NCCL 21 % faster at 1 GiB than on the stock driver |
+| MSI MAG X870 TOMAHAWK WIFI, Ryzen 7 9800X3D. [Outside report](../reports/ryzen7-9800x3d_msi-mag-x870-tomahawk-wifi_rtx5080_rtx5060ti-8gb-chipset.md) | **works with limits** | RTX 5080 on CPU lanes, RTX 5060 Ti behind the chipset at PCIe 4.0 x4 | RTX 5080 + RTX 5060 Ti 8 GB | with the chip shim, 2.46 GB/s into the chipset card and 6.17 GB/s out |
+| ASUS ROG STRIX X570-F GAMING, Ryzen 9 5950X. [Outside report](../reports/ryzen9-5950x_asus-rog-strix-x570-f-gaming_2x-rtx3090.md) | **works** | both on CPU lanes, PCIe 4.0 x8 each | 2x RTX 3090 | vLLM generated 12-24 % faster per user with its own all-reduce |
+| Huananzhi H12D-8D, EPYC 7452. [Outside report](../reports/epyc-7452_huananzhi-h12d-8d_4x-rtx3080-20gb.md) | **works** | four CPU host bridges, PCIe 4.0 x16 each | 4x RTX 3080 20 GB | all six pairs passed at 26.3 GB/s each way after the engine stopped. With a model loaded the machine reset |
 
 ## What the board decides
 
