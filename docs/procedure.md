@@ -958,6 +958,10 @@ This step proves that the data arrives: the [integrity test](glossary.md#integri
 both directions and compares every word. Only this verifies your pair. A pair of two different chips (an RTX 3060 with
 an RTX 3090, two different Turing chips) runs it with the shim instead: open box T5 below.
 
+**Stop every program using the cards first**, including containers that still have a model loaded.
+The test allocates up to 4 GiB per card by default. On [four RTX 3080s](../reports/epyc-7452_huananzhi-h12d-8d_4x-rtx3080-20gb.md),
+the machine reset during the test with a model loaded. All six pairs passed after the owner stopped the container.
+
 ```bash
 sudo contrib/p2p-check.sh --integrity
 ```

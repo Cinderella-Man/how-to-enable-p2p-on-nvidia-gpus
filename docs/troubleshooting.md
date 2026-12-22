@@ -42,6 +42,7 @@ problems were found, so use the index or the search to reach yours.
 
 - [Right after step 11b, `p2p-check.sh --pairs` prints `untested` and `static BAR1 on <both cards> (no
   RMForceStaticBar1=0 ...)`](#p2p-checksh---pairs-says-untested--static-bar1--no-rmforcestaticbar10-)
+- [`nvidia-uvm.ko: File exists` during the swap](#nvidia-uvmko-file-exists-during-the-swap)
 - [`p2p-load.sh` prints `holders:` with a list of processes, then `ABORT: GPUs still held; nothing
   unloaded`](#p2p-loadsh-refuses-gpus-still-held)
 - [`p2p-load.sh` prints `nvidia.ko.sig not found`, then `ABORT: loaded nvidia (srcversion ...) is neither the stock
@@ -268,6 +269,17 @@ You have to *mask* persistenced, not just stop it. A stopped persistenced is sta
 **Why it happens:** the desktop (gnome-shell, Xwayland) and `nvidia-persistenced` keep `/dev/nvidia*` / `/dev/dri/*`
 open. udev's `71-nvidia.rules` starts persistenced again on every nvidia driver `add` event
 (`ENV{SYSTEMD_WANTS}="nvidia-persistenced.service"`), and so does any unit with `Wants=nvidia-persistenced.service`.
+
+## `nvidia-uvm.ko: File exists` during the swap
+
+**You see:** `insmod: ERROR: could not insert module .../nvidia-uvm.ko: File exists` during `p2p-load.sh`.
+
+**What it meant on [one CachyOS machine](../reports/xeon-e5-1680v2_huananzhi-x79-zhizun_2x-rtx3060-ga106.md):** a service ran
+`nvidia-smi` every second. The stock modules loaded again between the unload and the load of the patched ones.
+A single check for programs holding the cards can miss a service that opens them briefly.
+
+**What to do:** stop monitoring services and timers that poll the cards before the swap, even if the last
+`fuser` check printed nothing. Check which modules are loaded with `sudo contrib/p2p-check.sh` before going on.
 
 ## The driver keeps reloading every few seconds
 
