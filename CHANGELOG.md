@@ -7,6 +7,12 @@
   what ran at it: [results](docs/results/README.md#status-of-each-step) and the
   [security review](docs/security-review.md).
 
+## 2026-12-23
+
+- A reader tested [an RTX 5080 and RTX 5060 Ti 8 GB on an MSI X870 Tomahawk](reports/ryzen7-9800x3d_msi-mag-x870-tomahawk-wifi_rtx5080_rtx5060ti-8gb-chipset.md)
+  with P2P on and off, then tested the RTX 5080 alone. With both cards, Basalt read about 70 % fewer tokens
+  per second at 32K and 64K with P2P on. Conversation speed barely changed.
+
 ## 2026-12-22
 
 Four readers sent [reports](docs/results/outside-reports.md) from their own machines.

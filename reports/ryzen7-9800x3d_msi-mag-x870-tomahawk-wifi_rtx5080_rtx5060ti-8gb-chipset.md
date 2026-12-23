@@ -1,8 +1,8 @@
 # RTX 5080 + RTX 5060 Ti 8 GB on an MSI MAG X870 TOMAHAWK WIFI (works with limits)
 
-**In short:** Basalt sent data straight between the cards for 28 pairs of layers. It generated 98-120 tokens per
-second, with no run through system RAM to compare it with. The two RTX 50 chips needed the chip shim. Copies
-into the RTX 5060 Ti in the chipset slot ran at 2.46 GB/s, against 6.17 GB/s out of it.
+**In short:** With direct access between the cards (P2P) enabled, Basalt read about 70 % fewer tokens
+per second on the 32K and 64K prompts than with P2P off. Conversation speed barely changed.
+The RTX 5080 alone was fastest on both long prompts and at generating conversation and prose.
 
 | | |
 |---|---|
@@ -12,10 +12,46 @@ into the RTX 5060 Ti in the chipset slot ran at 2.46 GB/s, against 6.17 GB/s out
 | Cards | GPU 0 RTX 5080 16 GB (GB203) on CPU lanes, PCIe 5.0 x16, BAR1 16 GiB. GPU 1 RTX 5060 Ti 8 GB (GB206) behind the chipset, PCIe 4.0 x4, BAR1 8 GiB |
 | Switches, splitters, cables | no add-in switch, splitter or cable reported |
 | Software | Ubuntu 26.10, kernel 7.3.0-15-generic, NVIDIA 620.73.04 open modules, CUDA 13.5, `iommu=pt`, Resizable BAR on |
-| Who, when | anonymous, [issue 22](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22), 2026-12-20 and [follow-up](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7929212468) on 2026-12-21, not reproduced here |
+| Who, when | A reader, [issue 22](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22) on 2026-12-20, [copy tests](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7929212468) on 2026-12-21 and [Basalt comparison](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7965684542) on 2026-12-22. I have not reproduced these runs. |
 
-**Result:** Basalt ran Mistral-5-Nano-Preview-MXFP4 with `gpu=0,1`, `gpu-mode=peer`, an FP8 KV cache,
-a 262,144-token context and 512 MiB reserved. Some of the prompt still went through system RAM.
+## Basalt with and without P2P, 2026-12-22
+
+The two different RTX 50 chips needed a small library (the chip shim) to enable P2P. The reader ran
+Mistral-5-Nano-Preview-MXFP4 on both cards with and without the shim, then on the RTX 5080 alone.
+Both two-card runs used `gpu=0,1` and `gpu-mode=peer`. Basalt reported direct exchange during generation
+with the shim and exchange through system RAM without it.
+
+The [reader's results](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7965684542)
+are tokens per second, mean ± standard deviation over three runs. Higher is faster.
+
+| Test | Both cards, P2P on | Both cards, P2P off | RTX 5080 alone |
+|---|---:|---:|---:|
+| Read prompt, 16K | 2,699 ± 913 | 11,040 ± 312 | 10,557 ± 1,615 |
+| Read prompt, 32K | 3,215 ± 3 | 10,949 ± 49 | 11,215 ± 74 |
+| Read prompt, 64K | 3,177 ± 34 | 10,634 ± 50 | 11,042 ± 47 |
+| Generate conversation | 149 ± 3 | 147 ± 4 | 159 ± 4 |
+| Generate structured text | 639 ± 41 | 601 ± 15 | 626 ± 5 |
+| Generate prose | 158 ± 4 | 154 ± 3 | 177 ± 3 |
+
+Basalt build `4927d6ffcf` used an FP8 KV cache, a 262,144-token context limit, 512 MiB reserved and seed 7.
+The 16K, 32K and 64K tests read 14,856, 29,681 and 59,331 tokens respectively. The first 16K run was
+unusually slow with P2P on and on the RTX 5080 alone. For prose on the RTX 5080 alone, the table uses
+the attached terminal output (177 ± 3). The comment lists 177 ± 4.
+
+The RTX 5060 Ti held 2,146 experts (parts of the model) in both runs with two cards.
+The RTX 5080 held 71 experts per layer with the shim and 70 without it.
+
+**Why did reading slow down?** The cause is still open. The log line about 28 layers describes generation.
+For long prompts, [this Basalt build](https://github.com/jesdga95/basalt/blob/4927d6ffcfea6725c3ea1d7137b99977faa835bd/src/models/mistral5/prompt.cpp#L538-L613)
+copies model weights held only on the RTX 5060 Ti to the RTX 5080. That was the faster direction in the
+one-way copy-engine tests below. Basalt [chooses the route for those copies separately](https://github.com/jesdga95/basalt/blob/4927d6ffcfea6725c3ea1d7137b99977faa835bd/src/models/mistral5/prompt.cpp#L109-L113).
+The shared log excerpts omit that choice. The tests do not establish that the chipset caused the slowdown.
+
+## Original result, 2026-12-20
+
+In the first run, the reader used the same model, two-card mode, FP8 cache, context limit and VRAM reserve.
+With the shim, Basalt exchanged data directly across 28 layers and generated 98-120 tokens per second.
+The reader reported that some prompt data still went through system RAM. That run had no comparison with P2P off.
 
 Every mode the reader ran in [`p2p_patterns`](../tools/p2p_patterns.cu) returned `DATA OK`.
 
@@ -27,10 +63,13 @@ Every mode the reader ran in [`p2p_patterns`](../tools/p2p_patterns.cu) returned
 | Both copy engines write at once (`cewbi`) | 1, 16, 64 | 2.28 per transfer |
 | RTX 5080 reads while the RTX 5060 Ti writes (`rw`) | 1, 16 | 1.54 |
 
-**Follow-up, 2026-12-21.** With the copy engines moving data one way at a time, the slow direction was always
-RTX 5080 to RTX 5060 Ti. The speed stayed the same whether the sending card pushed or the receiving card pulled.
-All copies checked out. Another [X870 board with two RTX 30 cards](ryzen7-9800x3d_msi-pro-x870-p-wifi_rtx3090ti_rtx3090-chipset.md)
+**Follow-up, 2026-12-21.** The copy engines moved data at 2.46 GB/s from the RTX 5080 to the RTX 5060 Ti
+in the chipset slot and 6.17 GB/s the other way. The speed stayed the same whether the sending card pushed
+or the receiving card pulled. All copies checked out.
+Another [X870 board with two RTX 30 cards](ryzen7-9800x3d_msi-pro-x870-p-wifi_rtx3090ti_rtx3090-chipset.md)
 also copied more slowly into the chipset card. The cause is still open.
+
+## Setup and limits
 
 **On the way:** `nvidia-smi` offered reads and writes, but CUDA refused the pair. The reader loaded
 `tools/turing/libchipid-shim.so` with `LD_PRELOAD` and `P2P_CHIP_IMPL_MAP=0x1b0:0x6:0x3` so CUDA saw the same
@@ -47,4 +86,8 @@ Reversing the shim mapping, changing PCIe power management and disabling other c
 difference. With the RTX 5060 Ti's maximum PCIe payload raised from 128 to 256 bytes, the driver reported a
 GSP timeout when the test started. The reader put it back to 128 bytes.
 
-**Not tested:** both cards' kernels reading each other at once (`rbi`), NCCL, PyTorch or Basalt with P2P off.
+On 2026-12-22 the reader reported a small improvement in copy speed after changing the BIOS IOMMU setting
+from `Compatible` to `Enabled`. Copies into the chipset card were still slower.
+
+**Not tested:** both cards' kernels reading each other at once (`rbi`), NCCL or PyTorch. The reader did
+not report a check that Basalt generated the same answers across the three setups.
