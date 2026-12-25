@@ -1,7 +1,8 @@
 # RTX 5080 + RTX 5060 Ti 8 GB on an MSI MAG X870 TOMAHAWK WIFI (works with limits)
 
-**In short:** With direct access between the cards (P2P) enabled, Basalt read about 70 % fewer tokens
-per second on the 32K and 64K prompts than with P2P off. Conversation speed barely changed.
+**In short:** On these two cards, Basalt build `4927d6ffcf` read long prompts faster through system RAM.
+With direct access between the cards (P2P), it read about 70 % fewer tokens per second at 32K and 64K.
+Conversation speed barely changed.
 The RTX 5080 alone was fastest on both long prompts and at generating conversation and prose.
 
 | | |
@@ -12,7 +13,7 @@ The RTX 5080 alone was fastest on both long prompts and at generating conversati
 | Cards | GPU 0 RTX 5080 16 GB (GB203) on CPU lanes, PCIe 5.0 x16, BAR1 16 GiB. GPU 1 RTX 5060 Ti 8 GB (GB206) behind the chipset, PCIe 4.0 x4, BAR1 8 GiB |
 | Switches, splitters, cables | no add-in switch, splitter or cable reported |
 | Software | Ubuntu 26.10, kernel 7.3.0-15-generic, NVIDIA 620.73.04 open modules, CUDA 13.5, `iommu=pt`, Resizable BAR on |
-| Who, when | A reader, [issue 22](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22) on 2026-12-20, [copy tests](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7929212468) on 2026-12-21 and [Basalt comparison](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7965684542) on 2026-12-22. I have not reproduced these runs. |
+| Who, when | A reader, [issue 22](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22) on 2026-12-20, [copy tests](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7929212468) on 2026-12-21, [Basalt comparison](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-7965684542) on 2026-12-22 and [prompt logs](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-8032821977) on 2026-12-24. I have not reproduced these runs. |
 
 ## Basalt with and without P2P, 2026-12-22
 
@@ -38,14 +39,38 @@ The 16K, 32K and 64K tests read 14,856, 29,681 and 59,331 tokens respectively. T
 unusually slow with P2P on and on the RTX 5080 alone. For prose on the RTX 5080 alone, the table uses
 the attached terminal output (177 ± 3). The comment lists 177 ± 4.
 
-The RTX 5060 Ti held 2,146 experts (parts of the model) in both runs with two cards.
-The RTX 5080 held 71 experts per layer with the shim and 70 without it.
+### How Basalt read the prompt, 2026-12-24
 
-**Why did reading slow down?** The cause is still open. The log line about 28 layers describes generation.
-For long prompts, [this Basalt build](https://github.com/jesdga95/basalt/blob/4927d6ffcfea6725c3ea1d7137b99977faa835bd/src/models/mistral5/prompt.cpp#L538-L613)
-copies model weights held only on the RTX 5060 Ti to the RTX 5080. That was the faster direction in the
-one-way copy-engine tests below. Basalt [chooses the route for those copies separately](https://github.com/jesdga95/basalt/blob/4927d6ffcfea6725c3ea1d7137b99977faa835bd/src/models/mistral5/prompt.cpp#L109-L113).
-The shared log excerpts omit that choice. The tests do not establish that the chipset caused the slowdown.
+The [saved logs](https://github.com/Cinderella-Man/how-to-enable-p2p-on-nvidia-gpus/issues/22#issuecomment-8032821977)
+show which route Basalt chose for the RTX 5060 Ti's weights in the two dual-card runs.
+The line about 28 layers describes generation. For long prompts, Basalt [chooses the route separately](https://github.com/jesdga95/basalt/blob/4927d6ffcfea6725c3ea1d7137b99977faa835bd/src/models/mistral5/prompt.cpp#L109-L113).
+
+| Chip shim | Direct copies in the log | Route to the RTX 5080 |
+|---|---|---|
+| On | `1 of 1` | RTX 5060 Ti → RTX 5080 |
+| Off | `0 of 1` | RTX 5060 Ti → system RAM → RTX 5080 |
+
+The count refers to cards. Basalt always adds `the others through the host` to this line.
+At `1 of 1`, the RTX 5060 Ti was the only source card and Basalt chose direct copies from it.
+
+In both runs the RTX 5060 Ti held 2,146 experts (parts of the model). Of the 512 experts per layer,
+74 were on the RTX 5060 Ti and 438 in system RAM. The RTX 5080 cached an average of 71 copies per layer
+with the shim and 70 without it. It still needed data from RAM in both runs.
+
+Both logs show passes of two chunks each, with 7,680 or 8,192 rows per chunk. Basalt copies the weights
+it needs from outside the RTX 5080 once per pass. Neither excerpt shows a warning about layers
+Basalt could not pin in RAM or a fallback to the smaller chunks it uses for generation.
+The reader sorted the lines and removed duplicates, so the number of passes per prompt is unknown.
+
+**Why did reading slow down?** The cause is still open. [This build](https://github.com/jesdga95/basalt/blob/4927d6ffcfea6725c3ea1d7137b99977faa835bd/src/models/mistral5/prompt.cpp#L538-L613)
+copies the weights from the RTX 5060 Ti to the RTX 5080. That was the faster direction in the separate
+copy tests below. The logs show no transfer speeds during prompt reading and do not establish that
+the chipset caused the slowdown.
+
+Basalt borrowed up to 6.41 GiB from the RTX 5080's expert cache with the shim. Since this build, Basalt
+[changed where it puts incoming weights when there is enough free VRAM](https://github.com/jesdga95/basalt/pull/4452)
+and [added a way to keep the second card awake during long reads](https://github.com/jesdga95/basalt/pull/4457).
+The reader has not reported results with either change on this pair.
 
 ## Original result, 2026-12-20
 

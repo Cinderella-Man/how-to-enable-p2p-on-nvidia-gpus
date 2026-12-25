@@ -7,6 +7,12 @@
   what ran at it: [results](docs/results/README.md#status-of-each-step) and the
   [security review](docs/security-review.md).
 
+## 2026-12-25
+
+- The [RTX 5080 and RTX 5060 Ti 8 GB report](reports/ryzen7-9800x3d_msi-mag-x870-tomahawk-wifi_rtx5080_rtx5060ti-8gb-chipset.md#how-basalt-read-the-prompt-2026-12-24)
+  now shows how Basalt copied weights for long prompts. With the chip shim it chose direct copies.
+  Without it the weights went through system RAM. The cause of the slowdown is still open.
+
 ## 2026-12-23
 
 - A reader tested [an RTX 5080 and RTX 5060 Ti 8 GB on an MSI X870 Tomahawk](reports/ryzen7-9800x3d_msi-mag-x870-tomahawk-wifi_rtx5080_rtx5060ti-8gb-chipset.md)
